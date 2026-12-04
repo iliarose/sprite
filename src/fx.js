@@ -97,6 +97,40 @@ export function dust(x, y, color = 'rgba(255,248,230,.9)', n = 10) {
   }
 }
 
+export function firework(x, y) {
+  const sparks = 14;
+  for (let i = 0; i < sparks; i += 1) {
+    const angle = (Math.PI * 2 * i) / sparks;
+    const speed = 140 + Math.random() * 180;
+    add({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      rot: angle,
+      age: 0,
+      ttl: 0.85,
+      color: COLORS[i % COLORS.length],
+      step(dt) {
+        this.vy += 280 * dt;
+        this.x += this.vx * dt;
+        this.y += this.vy * dt;
+        this.age += dt;
+      },
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.globalAlpha = Math.max(0, 1 - this.age / this.ttl);
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(0, 0, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      },
+    });
+  }
+}
+
 export function confetti(x = 640, y = 180, n = 28) {
   for (let i = 0; i < n; i++) {
     add({

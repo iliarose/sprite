@@ -20,23 +20,15 @@ The hosted game is [Word Works on GitHub Pages](https://iliarose.github.io/sprit
 - Tap the big yellow button, then tap the glowing job.
 - The game says a word and shows it on the sign. Find that same word.
 - Tap any word to hear it again.
-- Jobs stay locked until the one before them is passed. A job is passed when each of its 10 words has been matched solidly (two correct matches, and a miss means a little more practice).
+- Jobs stay locked until the one before them is passed. A job is passed when each of its 5 words has been matched solidly (two correct matches, and a miss means a little more practice).
 - Passed jobs add a building to the town. The town is a reward you can look at and tap. It is not a free-play sandbox.
 - There is no timer and no fail state. A miss just asks for the word again.
 
 ### Machines
 
-| Job | Machine | What you do |
-| --- | --- | --- |
-| 1, 8 | Crane | Drag the word onto the building |
-| 2 | Dump truck | Drive the truck to the word |
-| 3, 9 | Wrecking ball | Pull the ball onto the word |
-| 4 | Cement mixer | Pour cement on the word |
-| 5 | Bulldozer | Drive into the word |
-| 6 | Excavator | Dig up the word |
-| 7, 10 | Dynamite | Tap the word, then the handle |
+The machines take turns: crane, dump truck, wrecking ball, cement mixer, bulldozer, excavator, dynamite, then the same order again. Jobs 1–12 show three choices. Jobs 13–20 show four.
 
-Jobs 7–10 show four choices. Earlier jobs show three.
+Finishing a job throws a short party. Job 20 celebrates all 100 words.
 
 ## Grown-up settings
 
@@ -58,4 +50,4 @@ Open the preview, then use the browser’s install / Add to Home Screen command.
 
 ## Words
 
-Ten levels of ten words, in Fry’s Instant Words order: *the, of, and, a, to…* through *may, part*. Missed words are offered again sooner than words that are already solid. Progress is stored in `localStorage` under `wordworks.v1`.
+Twenty jobs of five words, in Fry’s Instant Words order: *the, of, and, a, to…* through *may, part*. Missed words are offered again sooner than words that are already solid. Progress is stored in `localStorage` under `wordworks.v1`. An older ten-job save continues at the matching shorter job.

@@ -1,9 +1,8 @@
-import { handSvg, icons } from '../art.js';
-import { confetti } from '../fx.js';
+import { handSvg, icons, machineIcon } from '../art.js';
+import { confetti, firework } from '../fx.js';
 import { renderMachine } from '../machines/index.js';
 import { go } from '../nav.js';
-import { rewardSvg } from '../rewards.js';
-import { chime, fanfare, pop } from '../sfx.js';
+import { chime, partyFanfare, pop } from '../sfx.js';
 import { encouragement, hush, speak, speakPrompt } from '../speech.js';
 import {
   getStat,
@@ -14,7 +13,7 @@ import {
   recordMiss,
   seenTip,
 } from '../store.js';
-import { MACHINES, REWARD_LINE, levelPlan, levelWords, makeChallenge } from '../words.js';
+import { LEVEL_COUNT, MACHINES, levelPlan, levelWords, makeChallenge } from '../words.js';
 
 export function mountPlay(root, level) {
   const plan = levelPlan(level);
@@ -33,6 +32,7 @@ export function mountPlay(root, level) {
   let holding = false;
   let alive = true;
   let leadTimer = 0;
+  const partyTimers = [];
 
   root.innerHTML = `
     <section class="screen play-screen" data-screen="play" data-machine="${machine}">
@@ -96,6 +96,12 @@ export function mountPlay(root, level) {
     }, 11000);
   };
 
+  const later = (fn, ms) => {
+    const id = setTimeout(fn, ms);
+    partyTimers.push(id);
+    return id;
+  };
+
   const showVictory = () => {
     if (celebrating) return;
     celebrating = true;
@@ -103,28 +109,44 @@ export function mountPlay(root, level) {
     const halt = machineStop;
     machineStop = () => {};
     halt();
-    fanfare();
-    confetti(420, 280, 70);
-    const line = `${encouragement()} ${REWARD_LINE[plan.reward]} ${level < 10 ? 'The next job is open!' : 'You built the whole town!'}`;
+    const finale = level >= LEVEL_COUNT;
+    const line = finale
+      ? 'Hooray! You finished every job! You learned all 100 words! Great reading!'
+      : `Hooray! You finished Job ${level}! Great reading!`;
+    partyFanfare(finale);
     speak(line);
     announce(line);
+    const burst = () => {
+      confetti(420, 220, finale ? 56 : 40);
+      confetti(860, 180, finale ? 48 : 32);
+      firework(360, 260);
+      firework(900, 240);
+      if (finale) firework(640, 180);
+    };
+    burst();
+    [700, 1500, 2300, 3200, 4100].forEach((ms) => later(burst, ms));
+    if (finale) later(burst, 5000);
     const overlay = document.createElement('div');
-    overlay.className = 'victory';
+    overlay.className = `victory party${finale ? ' finale' : ''}`;
+    overlay.dataset.party = '1';
     overlay.innerHTML = `
-      <div class="victory-card">
-        <div class="victory-art">${rewardSvg(plan.reward, 220)}</div>
-        <div class="victory-actions">
-          <button class="icon-btn blue" type="button" data-go="map" aria-label="Jobs">${icons.path}</button>
-          <button class="icon-btn green" type="button" data-go="town" aria-label="Town">${icons.town}</button>
-          ${level < 10 ? `<button class="icon-btn next-btn" type="button" data-go="next" aria-label="Next job">${icons.play}</button>` : ''}
-        </div>
+      <div class="party-machine cheer">${machineIcon(machine)}</div>
+      <div class="party-badge">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <polygon points="60,6 74,42 112,46 84,72 92,110 60,90 28,110 36,72 8,46 46,42" fill="#FFD23A" stroke="#2A3340" stroke-width="6" stroke-linejoin="round"/>
+          <circle cx="60" cy="62" r="16" fill="#fff" stroke="#2A3340" stroke-width="4"/>
+        </svg>
+        <b>${finale ? '100 words!' : `Job ${level}`}</b>
       </div>
+      <p class="party-line">${finale ? 'You learned them all!' : 'Great reading!'}</p>
+      <button class="party-next" type="button" data-go="next">${finale ? 'See the town' : 'Next job'} <span class="party-arrow" aria-hidden="true">➜</span></button>
     `;
     root.querySelector('.play-screen').appendChild(overlay);
-    overlay.querySelector('[data-go="map"]').onclick = () => { pop(); go('/map'); };
-    overlay.querySelector('[data-go="town"]').onclick = () => { pop(); go('/town'); };
-    const next = overlay.querySelector('[data-go="next"]');
-    if (next) next.onclick = () => { pop(); go(`/play/${level + 1}`); };
+    later(() => overlay.querySelector('.party-next')?.classList.add('show'), finale ? 6000 : 4800);
+    overlay.querySelector('[data-go="next"]').onclick = () => {
+      pop();
+      go(finale ? '/town' : `/play/${level + 1}`);
+    };
   };
 
   const round = () => {
@@ -217,6 +239,7 @@ export function mountPlay(root, level) {
     celebrating = true;
     clearTimeout(idle);
     clearTimeout(leadTimer);
+    partyTimers.forEach((id) => clearTimeout(id));
     machineStop();
     hush();
   };

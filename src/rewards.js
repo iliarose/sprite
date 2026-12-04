@@ -1,3 +1,5 @@
+import { LEVELS } from './words.js';
+
 const INK = '#2A3340';
 const S = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
 
@@ -134,18 +136,20 @@ const REWARDS = {
   },
 };
 
-export const PLOTS = [
-  { id: 'cottage', level: 1, x: 28, bottom: 168, w: 138, z: 2 },
-  { id: 'bakery', level: 2, x: 176, bottom: 168, w: 136, z: 2 },
-  { id: 'swings', level: 3, x: 330, bottom: 158, w: 168, z: 2 },
-  { id: 'school', level: 4, x: 520, bottom: 168, w: 142, z: 2 },
-  { id: 'firehouse', level: 5, x: 678, bottom: 168, w: 140, z: 2 },
-  { id: 'pond', level: 6, x: 830, bottom: 150, w: 168, z: 2 },
-  { id: 'library', level: 7, x: 1010, bottom: 160, w: 140, z: 2 },
-  { id: 'clock', level: 9, x: 470, bottom: 300, w: 96, z: 1 },
-  { id: 'castle', level: 10, x: 580, bottom: 292, w: 180, z: 1 },
-  { id: 'bridge', level: 8, x: 180, bottom: 64, w: 520, z: 4 },
-];
+const PLOT_X = [18, 142, 266, 390, 514, 638, 762, 886, 1010, 1134];
+
+export const PLOTS = LEVELS.map((plan, index) => {
+  const col = index % 10;
+  const back = index >= 10;
+  return {
+    id: plan.reward,
+    level: index + 1,
+    x: PLOT_X[col],
+    bottom: back ? 318 : 148,
+    w: back ? 96 : 112,
+    z: back ? 2 : 3,
+  };
+});
 
 export function rewardSvg(id, displayW) {
   const spec = REWARDS[id];

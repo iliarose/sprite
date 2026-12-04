@@ -90,6 +90,15 @@ export function fanfare() {
   });
 }
 
+export function partyFanfare(big = false) {
+  const notes = [392, 523, 659, 784, 1046, 784, 1046, 1318];
+  if (big) notes.push(1046, 1318, 1568, 1318, 1568);
+  notes.forEach((freq, i) => {
+    tone({ freq, dur: 0.24, type: 'triangle', gain: 0.09, delay: i * 0.13 });
+    tone({ freq: freq / 2, dur: 0.24, type: 'sine', gain: 0.035, delay: i * 0.13 });
+  });
+}
+
 export function boop() {
   tone({ freq: 392, to: 311, dur: 0.16, type: 'sine', gain: 0.06 });
 }

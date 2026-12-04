@@ -15,6 +15,7 @@ import {
   voiceOn,
 } from '../store.js';
 import { esc } from '../util.js';
+import { LEVEL_COUNT } from '../words.js';
 
 let close = () => {};
 
@@ -74,7 +75,7 @@ export function openSettings() {
       </div>
       <p class="settings-label">Starting job</p>
       <div class="start-grid">
-        ${Array.from({ length: 10 }, (_, i) => {
+        ${Array.from({ length: LEVEL_COUNT }, (_, i) => {
           const level = i + 1;
           return `<button class="start-level ${level === start ? 'on' : ''}" type="button" data-level="${level}" aria-label="Start at job ${level}">${level}</button>`;
         }).join('')}

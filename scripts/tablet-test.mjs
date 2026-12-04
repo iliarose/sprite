@@ -121,7 +121,7 @@ if (built < 6) throw new Error(`town should show passed buildings, saw ${built}`
 
 await page.goto('http://127.0.0.1:8741/#/progress', { waitUntil: 'networkidle' });
 const seen = new Set();
-for (let level = 1; level <= 10; level += 1) {
+for (let level = 1; level <= 20; level += 1) {
   await page.locator(`.level-tab[data-level="${level}"]`).click();
   const words = await page.locator('.ws-word').allInnerTexts();
   for (const word of words) seen.add(word.trim());

@@ -5,6 +5,7 @@ const KEY = 'wordworks.v1';
 function blank() {
   return {
     v: 1,
+    layout: 20,
     sound: true,
     voice: true,
     voiceURI: '',
@@ -16,11 +17,47 @@ function blank() {
   };
 }
 
+/** Old 10-word jobs: a passed job N continues at new job 2N+1. */
+export function migrateSave(saved) {
+  if (!saved || saved.layout === 20) return saved;
+  const parent = Math.max(1, Math.min(10, saved.parentStart || 1));
+  const oldPassed = saved.passed || {};
+  let highestPassed = 0;
+  for (let job = 1; job <= 10; job += 1) {
+    if (oldPassed[job] || job < parent) highestPassed = job;
+  }
+  const land = highestPassed * 2 + 1;
+  const passed = {};
+  for (let level = 1; level < land && level <= LEVEL_COUNT; level += 1) passed[level] = true;
+  if (land > LEVEL_COUNT) passed[LEVEL_COUNT] = true;
+  return {
+    ...saved,
+    layout: 20,
+    parentStart: Math.max(1, Math.min(LEVEL_COUNT, land > LEVEL_COUNT ? LEVEL_COUNT : land)),
+    passed,
+    _migrated: true,
+  };
+}
+
+function sealMastered(next) {
+  for (let level = 1; level <= LEVEL_COUNT; level += 1) {
+    const ready = levelWords(level).every((word) => {
+      const stat = next.words[word];
+      return stat && (stat.frozen || stat.strength >= MASTERED_AT);
+    });
+    if (ready) next.passed[level] = true;
+  }
+}
+
 function emptyStat() {
   return { strength: 0, ok: 0, miss: 0, last: '', review: 0, frozen: false };
 }
 
 let state = load();
+if (state._migrated) {
+  delete state._migrated;
+  save();
+}
 
 function load() {
   try {
@@ -28,13 +65,17 @@ function load() {
     if (!raw) return blank();
     const saved = JSON.parse(raw);
     if (!saved || saved.v !== 1) return blank();
-    return {
+    const migrated = migrateSave(saved);
+    const next = {
       ...blank(),
-      ...saved,
-      passed: saved.passed || {},
-      tips: saved.tips || {},
-      words: saved.words || {},
+      ...migrated,
+      layout: 20,
+      passed: migrated.passed || {},
+      tips: migrated.tips || {},
+      words: migrated.words || {},
     };
+    sealMastered(next);
+    return next;
   } catch {
     return blank();
   }

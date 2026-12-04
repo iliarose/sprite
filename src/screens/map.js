@@ -4,13 +4,14 @@ import { go } from '../nav.js';
 import { boop, pop } from '../sfx.js';
 import { speak } from '../speech.js';
 import { allGenuine, currentLevel, isLevelPassed, isLevelUnlocked, markTip, seenTip } from '../store.js';
-import { LEVELS } from '../words.js';
+import { LEVEL_COUNT, LEVELS } from '../words.js';
 import { openSettings } from './settings.js';
 
 function center(index) {
-  const row = index < 5 ? 0 : 1;
-  const col = index < 5 ? index : 4 - (index - 5);
-  return { x: [150, 390, 630, 870, 1110][col], y: [310, 575][row] };
+  const row = Math.floor(index / 5);
+  const col = index % 5;
+  const cols = [150, 390, 640, 890, 1130];
+  return { x: row % 2 ? cols[4 - col] : cols[col], y: [168, 310, 452, 594][row] };
 }
 
 export function mountMap(root) {
@@ -18,7 +19,7 @@ export function mountMap(root) {
   const road = centers.map((point, index) => `${index ? 'L' : 'M'} ${point.x} ${point.y}`).join(' ');
   const cur = currentLevel();
   const done = allGenuine();
-  const solid = centers.slice(0, isLevelPassed(cur) && done ? 10 : cur);
+  const solid = centers.slice(0, isLevelPassed(cur) && done ? LEVEL_COUNT : cur);
   const solidRoad = solid.map((point, index) => `${index ? 'L' : 'M'} ${point.x} ${point.y}`).join(' ');
 
   root.innerHTML = `
@@ -36,7 +37,7 @@ export function mountMap(root) {
         const current = level === cur && !passed;
         const cls = ['node', passed ? 'passed' : '', unlocked ? '' : 'locked', current ? 'current' : ''].filter(Boolean).join(' ');
         return `
-          <button class="${cls}" type="button" data-level="${level}" style="left:${point.x - 74}px;top:${point.y - 74}px"
+          <button class="${cls}" type="button" data-level="${level}" style="left:${point.x - 50}px;top:${point.y - 50}px"
             aria-label="Job ${level}${unlocked ? '' : ' locked'}" ${unlocked ? '' : 'aria-disabled="true"'}>
             <span class="num">${level}</span>
             <span class="node-icon">${machineIcon(LEVELS[index].machine)}</span>

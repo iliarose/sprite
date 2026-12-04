@@ -14,8 +14,12 @@ export const FRY = [
   'find', 'long', 'down', 'day', 'did', 'get', 'come', 'made', 'may', 'part',
 ];
 
-export const LEVEL_COUNT = 10;
+export const LEVEL_COUNT = 20;
+export const WORDS_PER_LEVEL = 5;
 export const MASTERED_AT = 80;
+
+const MACHINE_ROTATION = ['crane', 'truck', 'ball', 'mixer', 'dozer', 'digger', 'dynamite'];
+const REWARD_CYCLE = ['cottage', 'bakery', 'swings', 'school', 'firehouse', 'pond', 'library', 'bridge', 'clock', 'castle'];
 
 export const MACHINES = {
   crane: { kind: 'build', gesture: 'right', hint: 'Drag the matching word to the building.' },
@@ -27,18 +31,10 @@ export const MACHINES = {
   dynamite: { kind: 'destroy', gesture: 'tap', hint: 'Tap the matching word. Then tap the handle.' },
 };
 
-export const LEVELS = [
-  { machine: 'crane', reward: 'cottage' },
-  { machine: 'truck', reward: 'bakery' },
-  { machine: 'ball', reward: 'swings' },
-  { machine: 'mixer', reward: 'school' },
-  { machine: 'dozer', reward: 'firehouse' },
-  { machine: 'digger', reward: 'pond' },
-  { machine: 'dynamite', reward: 'library' },
-  { machine: 'crane', reward: 'bridge' },
-  { machine: 'ball', reward: 'clock' },
-  { machine: 'dynamite', reward: 'castle' },
-];
+export const LEVELS = Array.from({ length: LEVEL_COUNT }, (_, index) => ({
+  machine: MACHINE_ROTATION[index % MACHINE_ROTATION.length],
+  reward: REWARD_CYCLE[index % REWARD_CYCLE.length],
+}));
 
 export const REWARD_LINE = {
   cottage: 'You built a little house!',
@@ -54,13 +50,13 @@ export const REWARD_LINE = {
 };
 
 export function levelWords(level) {
-  const start = (level - 1) * 10;
-  return FRY.slice(start, start + 10);
+  const start = (level - 1) * WORDS_PER_LEVEL;
+  return FRY.slice(start, start + WORDS_PER_LEVEL);
 }
 
 export function levelOf(word) {
   const index = FRY.indexOf(word);
-  return index < 0 ? 0 : Math.floor(index / 10) + 1;
+  return index < 0 ? 0 : Math.floor(index / WORDS_PER_LEVEL) + 1;
 }
 
 export function levelPlan(level) {
@@ -68,7 +64,7 @@ export function levelPlan(level) {
 }
 
 export function choiceCount(level) {
-  return level >= 7 ? 4 : 3;
+  return level <= 12 ? 3 : 4;
 }
 
 export function wordWeight(stat = {}, avoid = false) {

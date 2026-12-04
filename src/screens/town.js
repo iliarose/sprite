@@ -5,7 +5,7 @@ import { confetti } from '../fx.js';
 import { pop } from '../sfx.js';
 import { speak } from '../speech.js';
 import { allGenuine, isLevelPassed, markTip, seenTip } from '../store.js';
-import { REWARD_LINE } from '../words.js';
+import { LEVEL_COUNT, REWARD_LINE } from '../words.js';
 
 export function mountTown(root) {
   const done = allGenuine();
@@ -17,7 +17,11 @@ export function mountTown(root) {
       <div class="tree left-tree" aria-hidden="true">${tree()}</div>
       <div class="tree right-tree" aria-hidden="true">${tree()}</div>
       <div class="town-stars" aria-hidden="true">
-        ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((level) => `<span class="mini-star ${isLevelPassed(level) ? 'on' : ''}">${isLevelPassed(level) ? icons.star : icons.starDim}</span>`).join('')}
+        ${Array.from({ length: LEVEL_COUNT }, (_, index) => {
+          const level = index + 1;
+          const on = isLevelPassed(level);
+          return `<span class="mini-star ${on ? 'on' : ''}">${on ? icons.star : icons.starDim}</span>`;
+        }).join('')}
       </div>
       ${PLOTS.map((plot) => {
         const on = isLevelPassed(plot.level);
@@ -53,7 +57,7 @@ export function mountTown(root) {
     speak('You built the whole town!');
   } else if (!seenTip('town')) {
     markTip('town');
-    const any = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].some((level) => isLevelPassed(level));
+    const any = Array.from({ length: LEVEL_COUNT }, (_, index) => index + 1).some((level) => isLevelPassed(level));
     speak(any ? 'Your town.' : 'Pass a job and your town will grow.');
   }
 }
