@@ -15,7 +15,7 @@ npm run dev
 
 Open [http://127.0.0.1:8741](http://127.0.0.1:8741).
 
-The hosted game is [Word Works on GitHub Pages](https://iliarose.github.io/sprite/). That address starts working after the Pages workflow on `main` finishes.
+The hosted game is [Word Works on GitHub Pages](https://iliarose.github.io/sprite/). That address starts working after the Pages workflow on `main` finishes. A push to `main` publishes it again.
 
 - Tap the big yellow button, then tap the glowing job.
 - The game says a word and shows it on the sign. Find that same word.
