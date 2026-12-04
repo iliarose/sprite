@@ -8,7 +8,7 @@ function blank() {
     layout: 20,
     sound: true,
     voice: true,
-    voiceURI: '',
+    voiceURI: 'google-uk-male',
     speechPace: 'steady',
     parentStart: 1,
     passed: {},
@@ -19,7 +19,10 @@ function blank() {
 
 /** Old 10-word jobs: a passed job N continues at new job 2N+1. */
 export function migrateSave(saved) {
-  if (!saved || saved.layout === 20) return saved;
+  if (!saved) return saved;
+  const voice = normalizeVoiceChoice(saved.voiceURI);
+  const withVoice = voice === saved.voiceURI ? saved : { ...saved, voiceURI: voice, _migrated: true };
+  if (withVoice.layout === 20) return withVoice;
   const parent = Math.max(1, Math.min(10, saved.parentStart || 1));
   const oldPassed = saved.passed || {};
   let highestPassed = 0;
@@ -35,8 +38,14 @@ export function migrateSave(saved) {
     layout: 20,
     parentStart: Math.max(1, Math.min(LEVEL_COUNT, land > LEVEL_COUNT ? LEVEL_COUNT : land)),
     passed,
+    voiceURI: normalizeVoiceChoice(saved.voiceURI),
     _migrated: true,
   };
+}
+
+function normalizeVoiceChoice(uri) {
+  if (!uri || uri === 'auto') return 'google-uk-male';
+  return uri;
 }
 
 function sealMastered(next) {
@@ -245,7 +254,7 @@ export function resetProgress() {
   state = blank();
   state.sound = sound;
   state.voice = voice;
-  state.voiceURI = savedVoice || '';
+  state.voiceURI = savedVoice || 'google-uk-male';
   state.speechPace = savedPace === 'slow' || savedPace === 'bright' ? savedPace : 'steady';
   save();
 }

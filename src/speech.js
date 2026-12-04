@@ -1,7 +1,11 @@
+import { sentenceFor } from './words.js';
 import { speechRate, voiceOn, voiceURI } from './store.js';
 
 let token = 0;
+let lesson = 0;
+let lessonTimer = 0;
 let warmed = false;
+let voicesReadyPromise = null;
 const watchers = new Set();
 const cursor = { praise: 0, retry: 0, find: 0, cheer: 0 };
 
@@ -44,10 +48,26 @@ function isGoogleVoice(voice) {
   return /^google/i.test(String(voice?.name || '').trim());
 }
 
+function voiceKey(voice) {
+  return voice?.voiceURI || voice?.name || '';
+}
+
+function isEnglish(voice) {
+  return /^en/i.test(voice?.lang || '');
+}
+
+function isBritish(voice) {
+  return /^en-gb/i.test(voice?.lang || '');
+}
+
+function isMaleName(voice) {
+  return /\bmale\b/i.test(voice?.name || '') || /^daniel$/i.test(voice?.name || '');
+}
+
 function googleSort(a, b) {
   const group = (voice) => {
     const lang = String(voice.lang || '').toLowerCase();
-    if (lang.startsWith('en-us')) return 0;
+    if (lang.startsWith('en-gb')) return 0;
     if (lang.startsWith('en')) return 1;
     return 2;
   };
@@ -55,7 +75,33 @@ function googleSort(a, b) {
   return diff || a.name.localeCompare(b.name);
 }
 
-/** Only the device default and Google voices are offered. English Google voices come first. */
+/** Preferred reading voice: Google UK English Male, then the fallbacks. */
+export function preferredVoice(voices) {
+  const all = voices || [];
+  const google = all.filter(isGoogleVoice);
+  const exact = google.find((voice) => /google uk english male/i.test(voice.name || ''));
+  if (exact) return exact;
+  const googleGbMale = google.find((voice) => isBritish(voice) && isMaleName(voice));
+  if (googleGbMale) return googleGbMale;
+  const googleEnglish = google.filter(isEnglish).sort(googleSort);
+  if (googleEnglish.length) return googleEnglish[0];
+  if (!google.length) {
+    const daniel = all.find((voice) => /^daniel$/i.test(voice.name || '') && isBritish(voice))
+      || all.find((voice) => isBritish(voice) && isMaleName(voice));
+    if (daniel) return daniel;
+  }
+  return all.find((voice) => voice.default && isEnglish(voice))
+    || all.find((voice) => voice.default)
+    || all.find(isEnglish)
+    || null;
+}
+
+function wantsPreferred(savedURI) {
+  const saved = String(savedURI || '');
+  return !saved || saved === 'auto' || saved === 'google-uk-male';
+}
+
+/** Device default, Google voices, and the fallback voice when it is the one in use. */
 export function voiceMenu(voices, savedURI = '') {
   const all = voices || [];
   const google = all.filter(isGoogleVoice).sort(googleSort);
@@ -63,17 +109,25 @@ export function voiceMenu(voices, savedURI = '') {
   const items = [];
   if (deviceDefault) items.push({ key: 'default', label: 'Default', voice: deviceDefault });
   for (const voice of google) {
-    const key = voice.voiceURI || voice.name;
-    if (!key || key === 'default') continue;
+    const key = voiceKey(voice);
+    if (!key || key === 'default' || key === 'google-uk-male') continue;
     items.push({ key, label: voice.name, voice });
   }
+  const preferred = preferredVoice(all);
+  if (preferred && !items.some((item) => item.voice === preferred)) {
+    items.push({ key: voiceKey(preferred), label: preferred.name, voice: preferred });
+  }
   const saved = String(savedURI || '');
-  const known = items.find((item) => item.key === saved);
-  if (known) return { items, selected: known.key };
-  const googleEnglish = google.find((voice) => /^en/i.test(voice.lang || ''));
-  if (googleEnglish) return { items, selected: googleEnglish.voiceURI || googleEnglish.name };
+  if (!wantsPreferred(saved)) {
+    const known = items.find((item) => item.key === saved);
+    if (known) return { items, selected: known.key };
+  }
+  if (preferred) {
+    const item = items.find((entry) => entry.voice === preferred);
+    if (item) return { items, selected: item.key };
+  }
   if (deviceDefault) return { items, selected: 'default' };
-  return { items, selected: '' };
+  return { items, selected: items[0]?.key || '' };
 }
 
 export function chooseVoice(voices, savedURI = '') {
@@ -104,6 +158,36 @@ export function onVoices(fn) {
 export function readingVoices() {
   const engine = synth();
   return voiceMenu(engine ? engine.getVoices() : [], voiceURI());
+}
+
+export function whenVoicesReady() {
+  if (voicesReadyPromise) return voicesReadyPromise;
+  voicesReadyPromise = new Promise((resolve) => {
+    const engine = synth();
+    if (!engine) {
+      resolve();
+      return;
+    }
+    let settled = false;
+    const finish = () => {
+      if (settled || !engine.getVoices().length) return;
+      settled = true;
+      engine.removeEventListener?.('voiceschanged', finish);
+      resolve();
+    };
+    if (engine.getVoices().length) {
+      finish();
+      return;
+    }
+    engine.addEventListener?.('voiceschanged', finish);
+    setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      engine.removeEventListener?.('voiceschanged', finish);
+      resolve();
+    }, 900);
+  });
+  return voicesReadyPromise;
 }
 
 export function warmVoices() {
@@ -152,7 +236,39 @@ function activeVoice(override) {
   return chooseVoice(engine.getVoices(), voiceURI());
 }
 
+export function speakLesson(word, opts = {}) {
+  const id = ++lesson;
+  clearTimeout(lessonTimer);
+  const steps = [];
+  if (opts.leadIn) steps.push({ text: 'Your next word is...', kind: 'line', pause: 520 });
+  steps.push({ text: buildPrompt(word, 'word'), kind: 'word', pause: 560 });
+  steps.push({ text: sentenceFor(word), kind: 'line', pause: 480 });
+  steps.push({ text: buildPrompt(word, 'word'), kind: 'word', pause: 0 });
+  const run = (index) => {
+    if (id !== lesson) return;
+    const step = steps[index];
+    if (!step) {
+      opts.then?.();
+      return;
+    }
+    speak(step.text, {
+      kind: step.kind,
+      force: opts.force,
+      chain: true,
+      then: () => {
+        if (id !== lesson) return;
+        lessonTimer = setTimeout(() => run(index + 1), step.pause || 0);
+      },
+    });
+  };
+  run(0);
+}
+
 export function speak(text, opts = {}) {
+  if (!opts.chain) {
+    lesson += 1;
+    clearTimeout(lessonTimer);
+  }
   const my = ++token;
   const then = opts.then;
   const engine = synth();
@@ -219,6 +335,8 @@ export function speakPrompt(word, mood = 'word', opts = {}) {
 }
 
 export function hush() {
+  lesson += 1;
+  clearTimeout(lessonTimer);
   token += 1;
   try {
     synth()?.cancel();

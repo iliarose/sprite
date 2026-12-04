@@ -3,7 +3,7 @@ import { confetti, firework } from '../fx.js';
 import { renderMachine } from '../machines/index.js';
 import { go } from '../nav.js';
 import { chime, partyFanfare, pop } from '../sfx.js';
-import { encouragement, hush, speak, speakPrompt } from '../speech.js';
+import { encouragement, hush, speak, speakLesson, speakPrompt, whenVoicesReady } from '../speech.js';
 import {
   getStat,
   isLevelPassed,
@@ -13,7 +13,8 @@ import {
   recordMiss,
   seenTip,
 } from '../store.js';
-import { LEVEL_COUNT, MACHINES, levelPlan, levelWords, makeChallenge } from '../words.js';
+import { LEVEL_COUNT, MACHINES, levelPlan, levelWords, makeChallenge, sentenceParts } from '../words.js';
+import { esc } from '../util.js';
 
 export function mountPlay(root, level) {
   const plan = levelPlan(level);
@@ -41,9 +42,12 @@ export function mountPlay(root, level) {
         <button class="icon-btn" type="button" data-act="back" aria-label="Back">${icons.back}</button>
         <button class="icon-btn blue" type="button" data-act="hear" aria-label="Hear the instructions">${icons.sound}</button>
         <div class="pips"></div>
-        <button class="banner" type="button" data-act="word" aria-label="Hear the word">
-          <span class="banner-word"></span>
-        </button>
+        <div class="prompt">
+          <button class="banner" type="button" data-act="word" aria-label="Hear the word">
+            <span class="banner-word"></span>
+          </button>
+          <p class="sentence"></p>
+        </div>
       </header>
       <div class="field"></div>
       <div class="sr" aria-live="polite"></div>
@@ -54,6 +58,7 @@ export function mountPlay(root, level) {
   const pips = root.querySelector('.pips');
   const banner = root.querySelector('.banner');
   const bannerWord = root.querySelector('.banner-word');
+  const sentenceEl = root.querySelector('.sentence');
   const sr = root.querySelector('.sr');
 
   const drawPips = () => {
@@ -75,24 +80,36 @@ export function mountPlay(root, level) {
     return text;
   };
 
+  const showSentence = (word) => {
+    sentenceEl.innerHTML = sentenceParts(word).map((part) => (
+      part.hit ? `<mark>${esc(part.text)}</mark>` : esc(part.text)
+    )).join('');
+  };
+
   const sayNext = (word) => {
     clearTimeout(leadTimer);
     banner.classList.add('speaking');
-    speak('Your next word is...', {
-      then: () => {
-        if (!alive) return;
-        leadTimer = setTimeout(() => {
-          if (!alive) return;
-          speakPrompt(word, 'word', { then: () => banner.classList.remove('speaking') });
-        }, 450);
-      },
+    whenVoicesReady().then(() => {
+      if (!alive) return;
+      speakLesson(word, {
+        leadIn: true,
+        then: () => banner.classList.remove('speaking'),
+      });
+    });
+  };
+
+  const replayLesson = (word) => {
+    banner.classList.add('speaking');
+    whenVoicesReady().then(() => {
+      if (!alive || holding || celebrating) return;
+      speakLesson(word, { then: () => banner.classList.remove('speaking') });
     });
   };
 
   const poke = () => {
     clearTimeout(idle);
     idle = setTimeout(() => {
-      if (!celebrating && !busy && !holding) sayWord(current, 'word');
+      if (!celebrating && !busy && !holding) replayLesson(current);
     }, 11000);
   };
 
@@ -162,6 +179,7 @@ export function mountPlay(root, level) {
     bannerWord.textContent = current;
     bannerWord.style.fontSize = current.length >= 6 ? '58px' : '76px';
     banner.setAttribute('aria-label', `Hear ${current}`);
+    showSentence(current);
     drawPips();
     field.innerHTML = '';
     const showCoach = !introduced;
@@ -206,6 +224,11 @@ export function mountPlay(root, level) {
       victory: () => showVictory(),
     };
     machineStop = renderMachine(machine, field, api);
+    const begin = () => {
+      if (!alive) return;
+      if (showCoach) speak(hint, { then: () => { if (alive) sayNext(current); } });
+      else sayNext(current);
+    };
     if (showCoach) {
       const coach = document.createElement('div');
       coach.className = 'coach';
@@ -213,10 +236,8 @@ export function mountPlay(root, level) {
       coach.innerHTML = handSvg();
       field.appendChild(coach);
       field.addEventListener('pointerdown', () => coach.remove(), { once: true });
-      speak(hint, { then: () => { if (alive) sayNext(current); } });
-    } else {
-      sayNext(current);
     }
+    whenVoicesReady().then(begin);
     poke();
   };
 
@@ -224,12 +245,12 @@ export function mountPlay(root, level) {
   root.querySelector('[data-act="hear"]').onclick = () => {
     if (holding || celebrating) return;
     poke();
-    speak(hint, { then: () => { if (alive && !holding) sayWord(current, 'word'); } });
+    speak(hint, { then: () => { if (alive && !holding) replayLesson(current); } });
   };
   root.querySelector('[data-act="word"]').onclick = () => {
     if (holding || celebrating) return;
     poke();
-    sayWord(current, 'word');
+    replayLesson(current);
   };
   root.addEventListener('pointerdown', poke);
   round();

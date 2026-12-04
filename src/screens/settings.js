@@ -1,7 +1,7 @@
 import { icons } from '../art.js';
 import { go } from '../nav.js';
 import { engineStop, pop } from '../sfx.js';
-import { hush, onVoices, readingVoices, speak, speakPrompt } from '../speech.js';
+import { hush, onVoices, readingVoices, speak, speakLesson } from '../speech.js';
 import {
   parentStart,
   resetProgress,
@@ -66,7 +66,7 @@ export function openSettings() {
         </select>
         <button class="test-voice" type="button" data-test-voice aria-label="Test the reading voice">Test</button>
       </div>
-      <p class="settings-note">Uses a Google English voice when this tablet has one. Otherwise it uses Default.</p>
+      <p class="settings-note">Starts with Google UK English Male when this tablet has that voice.</p>
       <p class="settings-label">Speed</p>
       <div class="speed-row">
         ${speeds.map((item) => `
@@ -112,10 +112,7 @@ export function openSettings() {
     });
     panel.querySelector('[data-test-voice]')?.addEventListener('click', () => {
       pop();
-      speak('Your next word is...', {
-        force: true,
-        then: () => setTimeout(() => speakPrompt('a', 'word', { force: true }), 450),
-      });
+      speakLesson('see', { leadIn: true, force: true });
     });
     for (const button of panel.querySelectorAll('[data-speed]')) {
       button.addEventListener('click', () => {

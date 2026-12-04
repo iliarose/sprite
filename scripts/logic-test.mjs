@@ -1,5 +1,6 @@
 import { migrateSave } from '../src/store.js';
-import { FRY, LEVELS, LEVEL_COUNT, choiceCount, levelWords, makeChallenge, wordWeight } from '../src/words.js';
+import { FRY, LEVELS, LEVEL_COUNT, SENTENCES, choiceCount, levelWords, makeChallenge, sentenceFor, sentenceParts, wordWeight } from '../src/words.js';
+import { chooseVoice, preferredVoice, voiceMenu } from '../src/speech.js';
 
 const unique = new Set(FRY);
 if (FRY.length !== 100) throw new Error(`expected 100 words, got ${FRY.length}`);
@@ -53,7 +54,47 @@ const allOld = migrateSave({ v: 1, parentStart: 1, passed: { 10: true, 9: true, 
 if (!allOld.passed[20] || allOld.parentStart !== 20) throw new Error('finishing old job 10 should finish the new path');
 const untouched = migrateSave({ v: 1, parentStart: 1, passed: {} });
 if (untouched.parentStart !== 1 || untouched.passed[1]) throw new Error('a new player should stay on job 1');
-const already = migrateSave({ layout: 20, parentStart: 4, passed: { 1: true } });
-if (already.parentStart !== 4) throw new Error('new saves must not be remapped');
+const already = migrateSave({ layout: 20, parentStart: 4, passed: { 1: true }, voiceURI: 'g-us' });
+if (already.parentStart !== 4 || already.voiceURI !== 'g-us') throw new Error('a chosen voice must stay');
+const autoVoice = migrateSave({ layout: 20, parentStart: 1, passed: {}, voiceURI: '' });
+if (autoVoice.voiceURI !== 'google-uk-male') throw new Error('empty voice choice should use Google UK English Male');
+const keptDefault = migrateSave({ layout: 20, voiceURI: 'default', parentStart: 1, passed: {} });
+if (keptDefault.voiceURI !== 'default') throw new Error('an explicit Default choice must stay');
+
+for (const word of FRY) {
+  const sentence = sentenceFor(word);
+  const count = sentence.split(/\s+/).filter(Boolean).length;
+  if (count < 4 || count > 8) throw new Error(`${word} sentence length ${count}: ${sentence}`);
+  const hits = sentence.match(new RegExp(`\\b${word}\\b`, 'g')) || [];
+  if (hits.length !== 1) throw new Error(`${word} appears ${hits.length} times in ${sentence}`);
+  if (!sentenceParts(word).some((part) => part.hit && part.text === word)) {
+    throw new Error(`${word} is not highlighted`);
+  }
+}
+if (Object.keys(SENTENCES).length !== 100) throw new Error('sentence count');
+
+const voices = [
+  { name: 'Samantha', lang: 'en-US', voiceURI: 'samantha', default: true },
+  { name: 'Daniel', lang: 'en-GB', voiceURI: 'daniel', default: false },
+  { name: 'Google US English', lang: 'en-US', voiceURI: 'g-us', default: false },
+  { name: 'Google UK English Female', lang: 'en-GB', voiceURI: 'g-uk-f', default: false },
+  { name: 'Google UK English Male', lang: 'en-GB', voiceURI: 'g-uk-m', default: false },
+  { name: 'Google español', lang: 'es-ES', voiceURI: 'g-es', default: false },
+];
+if (preferredVoice(voices).name !== 'Google UK English Male') throw new Error('uk male should win');
+if (chooseVoice(voices, 'google-uk-male').voiceURI !== 'g-uk-m') throw new Error('sentinel should pick uk male');
+if (chooseVoice(voices, 'g-us').name !== 'Google US English') throw new Error('saved google voice should stay');
+if (chooseVoice(voices, 'default').name !== 'Samantha') throw new Error('explicit default should stay');
+const noUk = voices.filter((voice) => voice.voiceURI !== 'g-uk-m');
+if (preferredVoice(noUk).name !== 'Google UK English Female') throw new Error('other google english should follow');
+const apple = voices.filter((voice) => !voice.name.startsWith('Google'));
+if (preferredVoice(apple).name !== 'Daniel') throw new Error('iPad should prefer Daniel');
+const menu = voiceMenu(apple, 'google-uk-male');
+if (!menu.items.some((item) => item.label === 'Daniel') || menu.selected !== 'daniel') {
+  throw new Error(`fallback should appear in the picker ${JSON.stringify(menu)}`);
+}
+if (menu.items.some((item) => item.label === 'Samantha' && item.key !== 'default')) {
+  throw new Error('extra Apple voices should stay hidden');
+}
 
 console.log('logic ok', { weakRate: hits / trials, missed, fresh, mastered });
