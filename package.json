@@ -1,0 +1,19 @@
+{
+  "name": "word-works",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 8741 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 8741 --strictPort",
+    "test:logic": "node scripts/logic-test.mjs"
+  },
+  "dependencies": {
+    "@fontsource/fredoka": "^5.2.8"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2",
+    "vite": "^6.3.5"
+  }
+}
