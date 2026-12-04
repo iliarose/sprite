@@ -8,7 +8,9 @@ export function centerOf(el) {
 }
 
 export async function celebrate(api, result, live) {
-  await wait(720);
+  // The short beat lets the success animation start; the extra wait is for the child
+  // to enjoy it before the next word.
+  await wait(720 + 3000);
   if (!live()) return;
   if (result.passedNow) api.victory();
   else api.next();

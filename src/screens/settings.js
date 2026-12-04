@@ -1,7 +1,7 @@
 import { icons } from '../art.js';
 import { go } from '../nav.js';
 import { engineStop, pop } from '../sfx.js';
-import { buildPrompt, englishVoices, hush, onVoices, speak } from '../speech.js';
+import { hush, onVoices, readingVoices, speak, speakPrompt } from '../speech.js';
 import {
   parentStart,
   resetProgress,
@@ -13,7 +13,6 @@ import {
   soundOn,
   speechPace,
   voiceOn,
-  voiceURI,
 } from '../store.js';
 import { esc } from '../util.js';
 
@@ -40,9 +39,8 @@ export function openSettings() {
 
   const draw = () => {
     const start = parentStart();
-    const savedVoice = voiceURI();
     const pace = speechPace();
-    const voices = englishVoices();
+    const menu = readingVoices();
     panel.innerHTML = `
       <div class="settings-head">
         <span class="settings-hat">${icons.hat}</span>
@@ -61,16 +59,13 @@ export function openSettings() {
       <p class="settings-label">Reading voice</p>
       <div class="voice-row">
         <select class="voice-pick" data-voice-pick aria-label="Reading voice">
-          <option value="">Automatic</option>
-          ${voices.map((voice) => {
-            const key = voice.voiceURI || voice.name;
-            const label = `${voice.name}${voice.lang ? ` · ${voice.lang}` : ''}`;
-            return `<option value="${esc(key)}" ${key === savedVoice ? 'selected' : ''}>${esc(label)}</option>`;
-          }).join('')}
+          ${menu.items.map((item) => `
+            <option value="${esc(item.key)}" ${item.key === menu.selected ? 'selected' : ''}>${esc(item.label)}</option>
+          `).join('')}
         </select>
         <button class="test-voice" type="button" data-test-voice aria-label="Test the reading voice">Test</button>
       </div>
-      <p class="settings-note">Automatic picks the warmest English voice on this tablet.</p>
+      <p class="settings-note">Uses a Google English voice when this tablet has one. Otherwise it uses Default.</p>
       <p class="settings-label">Speed</p>
       <div class="speed-row">
         ${speeds.map((item) => `
@@ -116,7 +111,10 @@ export function openSettings() {
     });
     panel.querySelector('[data-test-voice]')?.addEventListener('click', () => {
       pop();
-      speak(`Hi! ${buildPrompt('a', 'find')} Great job!`, { force: true });
+      speak('Your next word is...', {
+        force: true,
+        then: () => setTimeout(() => speakPrompt('a', 'word', { force: true }), 450),
+      });
     });
     for (const button of panel.querySelectorAll('[data-speed]')) {
       button.addEventListener('click', () => {
@@ -155,7 +153,7 @@ export function openSettings() {
     });
   };
 
-  const signature = () => englishVoices().map((voice) => voice.voiceURI || voice.name).join('|');
+  const signature = () => readingVoices().items.map((item) => item.key).join('|');
   draw();
   let shown = signature();
   const stopVoices = onVoices(() => {

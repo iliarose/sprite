@@ -18,18 +18,6 @@ const WORD_SAY = {
   I: 'I',
 };
 
-const PREFERRED = [
-  [/\bsamantha\b/i, 100],
-  [/\bava\b/i, 98],
-  [/\ballison\b/i, 96],
-  [/\bsusan\b/i, 90],
-  [/google us english/i, 94],
-  [/\baria\b/i, 92],
-  [/\bjenny\b/i, 92],
-];
-
-const MALE = /\b(daniel|alex|aaron|fred|tom|david|guy|davis|ryan|george|rishi|nathan|oliver|arthur|andrew|brian|christopher|eric|james|jason|tony|steffan|roger|male)\b/i;
-
 function cycle(list, key) {
   const value = list[cursor[key] % list.length];
   cursor[key] += 1;
@@ -52,40 +40,45 @@ export function buildPrompt(word, mood = 'word') {
   return `, ${said}.`;
 }
 
-export function scoreVoice(voice) {
-  const name = voice?.name || '';
-  const uri = voice?.voiceURI || '';
-  const lang = String(voice?.lang || '').toLowerCase();
-  const blob = `${name} ${uri}`;
-  if (!lang.startsWith('en')) return -1;
-  let score = lang.startsWith('en-us') ? 40 : 12;
-  if (/enhanced/i.test(blob)) score += 18;
-  if (/premium/i.test(blob)) score += 26;
-  if (/natural|neural/i.test(blob)) score += 30;
-  if (/compact|eloquence/i.test(blob)) score -= 28;
-  if (/novelty|whisper|bad news|bahh|bells|boing|bubbles|zarvox/i.test(blob)) score -= 60;
-  if (MALE.test(blob) && !/female/i.test(blob)) score -= 45;
-  if (/female|woman/i.test(blob)) score += 16;
-  for (const [pattern, bonus] of PREFERRED) {
-    if (pattern.test(name)) score += bonus;
-  }
-  if (voice.localService && /premium|enhanced|natural|samantha|ava|allison/i.test(blob)) score += 6;
-  return Math.max(score, 1);
+function isGoogleVoice(voice) {
+  return /^google/i.test(String(voice?.name || '').trim());
 }
 
-export function rankVoices(voices) {
-  return (voices || [])
-    .map((voice) => ({ voice, score: scoreVoice(voice) }))
-    .filter((item) => item.score >= 0)
-    .sort((a, b) => b.score - a.score || a.voice.name.localeCompare(b.voice.name));
+function googleSort(a, b) {
+  const group = (voice) => {
+    const lang = String(voice.lang || '').toLowerCase();
+    if (lang.startsWith('en-us')) return 0;
+    if (lang.startsWith('en')) return 1;
+    return 2;
+  };
+  const diff = group(a) - group(b);
+  return diff || a.name.localeCompare(b.name);
+}
+
+/** Only the device default and Google voices are offered. English Google voices come first. */
+export function voiceMenu(voices, savedURI = '') {
+  const all = voices || [];
+  const google = all.filter(isGoogleVoice).sort(googleSort);
+  const deviceDefault = all.find((voice) => voice.default) || null;
+  const items = [];
+  if (deviceDefault) items.push({ key: 'default', label: 'Default', voice: deviceDefault });
+  for (const voice of google) {
+    const key = voice.voiceURI || voice.name;
+    if (!key || key === 'default') continue;
+    items.push({ key, label: voice.name, voice });
+  }
+  const saved = String(savedURI || '');
+  const known = items.find((item) => item.key === saved);
+  if (known) return { items, selected: known.key };
+  const googleEnglish = google.find((voice) => /^en/i.test(voice.lang || ''));
+  if (googleEnglish) return { items, selected: googleEnglish.voiceURI || googleEnglish.name };
+  if (deviceDefault) return { items, selected: 'default' };
+  return { items, selected: '' };
 }
 
 export function chooseVoice(voices, savedURI = '') {
-  if (savedURI) {
-    const picked = (voices || []).find((voice) => (voice.voiceURI || voice.name) === savedURI);
-    if (picked && scoreVoice(picked) >= 0) return picked;
-  }
-  return rankVoices(voices)[0]?.voice || null;
+  const menu = voiceMenu(voices, savedURI);
+  return menu.items.find((item) => item.key === menu.selected)?.voice || null;
 }
 
 function synth() {
@@ -108,10 +101,9 @@ export function onVoices(fn) {
   return () => watchers.delete(fn);
 }
 
-export function englishVoices() {
+export function readingVoices() {
   const engine = synth();
-  if (!engine) return [];
-  return rankVoices(engine.getVoices()).map((item) => item.voice);
+  return voiceMenu(engine ? engine.getVoices() : [], voiceURI());
 }
 
 export function warmVoices() {

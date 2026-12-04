@@ -30,8 +30,9 @@ export function mountPlay(root, level) {
   let avoid = null;
   let idle = 0;
   let introduced = seenTip(machine);
-  let cue = 0;
-  let warmNext = false;
+  let holding = false;
+  let alive = true;
+  let leadTimer = 0;
 
   root.innerHTML = `
     <section class="screen play-screen" data-screen="play" data-machine="${machine}">
@@ -67,26 +68,31 @@ export function mountPlay(root, level) {
     sr.textContent = text;
   };
 
-  const sayWord = (word, mood) => {
-    let use = mood || '';
-    if (!use && warmNext) {
-      warmNext = false;
-      use = 'praise';
-    }
-    if (!use) {
-      use = ['word', 'word', 'find', 'word'][cue % 4];
-      cue += 1;
-    }
+  const sayWord = (word, mood = 'word') => {
     banner.classList.add('speaking');
-    const text = speakPrompt(word, use, { then: () => banner.classList.remove('speaking') });
-    setTimeout(() => banner.classList.remove('speaking'), use === 'word' ? 1500 : 2200);
+    const text = speakPrompt(word, mood, { then: () => banner.classList.remove('speaking') });
+    setTimeout(() => banner.classList.remove('speaking'), mood === 'word' ? 1500 : 2600);
     return text;
+  };
+
+  const sayNext = (word) => {
+    clearTimeout(leadTimer);
+    banner.classList.add('speaking');
+    speak('Your next word is...', {
+      then: () => {
+        if (!alive) return;
+        leadTimer = setTimeout(() => {
+          if (!alive) return;
+          speakPrompt(word, 'word', { then: () => banner.classList.remove('speaking') });
+        }, 450);
+      },
+    });
   };
 
   const poke = () => {
     clearTimeout(idle);
     idle = setTimeout(() => {
-      if (!celebrating && !busy) sayWord(current, 'word');
+      if (!celebrating && !busy && !holding) sayWord(current, 'word');
     }, 11000);
   };
 
@@ -99,7 +105,6 @@ export function mountPlay(root, level) {
     halt();
     fanfare();
     confetti(420, 280, 70);
-    warmNext = false;
     const line = `${encouragement()} ${REWARD_LINE[plan.reward]} ${level < 10 ? 'The next job is open!' : 'You built the whole town!'}`;
     speak(line);
     announce(line);
@@ -124,6 +129,7 @@ export function mountPlay(root, level) {
 
   const round = () => {
     if (celebrating) return;
+    holding = false;
     const halt = machineStop;
     machineStop = () => {};
     halt();
@@ -148,28 +154,30 @@ export function mountPlay(root, level) {
       setBusy(value) { busy = value; },
       isBusy: () => busy,
       sayWord(word) {
+        if (holding || celebrating) return;
         poke();
         speakPrompt(word, 'word');
       },
       succeed(word) {
+        if (holding) return { strength: 0, justMastered: false, frozen: false, passedNow: false };
+        holding = true;
+        clearTimeout(idle);
         const before = isLevelPassed(level);
         const result = recordCorrect(word);
         chime();
         confetti(640, 220, result.justMastered ? 36 : 14);
         announce(`Yes. ${word}`);
-        warmNext = true;
+        speak(encouragement());
         drawPips();
         return { ...result, passedNow: !before && isLevelPassed(level) };
       },
       fail() {
+        if (holding || celebrating) return;
         recordMiss(current);
-        warmNext = false;
         drawPips();
         banner.classList.add('hinting');
         setTimeout(() => banner.classList.remove('hinting'), 500);
-        const mood = ['retry', 'find', 'word'][cue % 3];
-        cue += 1;
-        announce(sayWord(current, mood));
+        announce(sayWord(current, 'retry'));
         poke();
       },
       next: () => round(),
@@ -183,25 +191,32 @@ export function mountPlay(root, level) {
       coach.innerHTML = handSvg();
       field.appendChild(coach);
       field.addEventListener('pointerdown', () => coach.remove(), { once: true });
-      speak(hint, { then: () => sayWord(current, 'word') });
+      speak(hint, { then: () => { if (alive) sayNext(current); } });
     } else {
-      sayWord(current);
+      sayNext(current);
     }
     poke();
   };
 
   root.querySelector('[data-act="back"]').onclick = () => { pop(); go('/map'); };
   root.querySelector('[data-act="hear"]').onclick = () => {
+    if (holding || celebrating) return;
     poke();
-    speak(hint, { then: () => sayWord(current, 'word') });
+    speak(hint, { then: () => { if (alive && !holding) sayWord(current, 'word'); } });
   };
-  root.querySelector('[data-act="word"]').onclick = () => { poke(); sayWord(current, 'word'); };
+  root.querySelector('[data-act="word"]').onclick = () => {
+    if (holding || celebrating) return;
+    poke();
+    sayWord(current, 'word');
+  };
   root.addEventListener('pointerdown', poke);
   round();
 
   return () => {
+    alive = false;
     celebrating = true;
     clearTimeout(idle);
+    clearTimeout(leadTimer);
     machineStop();
     hush();
   };
