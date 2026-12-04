@@ -5,9 +5,11 @@ import { engineRev, engineStart, engineStop, thud } from '../sfx.js';
 import { esc, fontPx } from '../util.js';
 import { celebrate } from './common.js';
 
-// Tailgate sits at this fraction of the truck element. The bed hinges there.
+// Cab nose, used as the pointer while driving. Tailgate is the pour point after the truck turns.
+const NOSE_X = 0.07;
+const NOSE_Y = 0.56;
 const TAIL_X = 0.9;
-const TAIL_Y = 0.7;
+const TAIL_Y = 0.72;
 
 export function render(field, api) {
   let live = true;
@@ -75,12 +77,14 @@ export function render(field, api) {
   const truck = field.querySelector('.truck');
   const pads = [...field.querySelectorAll('.pad')];
 
-  const tail = () => {
+  let pourTimer = 0;
+
+  const spot = (fx, fy) => {
     const left = parseFloat(truck.style.left) || 0;
     const top = parseFloat(truck.style.top) || 0;
     return {
-      x: left + truck.offsetWidth * TAIL_X,
-      y: top + truck.offsetHeight * TAIL_Y,
+      x: left + truck.offsetWidth * fx,
+      y: top + truck.offsetHeight * fy,
     };
   };
 
@@ -95,8 +99,8 @@ export function render(field, api) {
       engineRev(last ? 0.4 : 0.2);
       truck.style.left = `${left}px`;
       truck.style.top = `${top}px`;
-      const point = tail();
-      pads.forEach((pad) => pad.classList.toggle('hot', pad === hitTest(field, pads, point.x, point.y, 28)));
+      const point = spot(NOSE_X, NOSE_Y);
+      pads.forEach((pad) => pad.classList.toggle('hot', pad === hitTest(field, pads, point.x, point.y, 36)));
       return false;
     },
     async end(info) {
@@ -106,8 +110,8 @@ export function render(field, api) {
         springHome(truck, info.origin);
         return;
       }
-      const point = tail();
-      const zone = hitTest(field, pads, point.x, point.y, 64);
+      const point = spot(NOSE_X, NOSE_Y);
+      const zone = hitTest(field, pads, point.x, point.y, 72);
       if (!zone) {
         thud();
         springHome(truck, info.origin);
@@ -125,13 +129,15 @@ export function render(field, api) {
       const padLeft = parseFloat(zone.style.left) || 0;
       const padTop = parseFloat(zone.style.top) || 0;
       const aimX = padLeft + zone.offsetWidth / 2;
-      const aimY = padTop + zone.offsetHeight * 0.72;
-      const now = tail();
+      const aimY = padTop + zone.offsetHeight * 0.62;
+      // The cab chose the word. Slide so the tailgate backs onto that same spot, then dump.
       truck.classList.add('dump', 'cheer');
-      truck.style.left = `${(parseFloat(truck.style.left) || 0) + (aimX - now.x)}px`;
-      truck.style.top = `${(parseFloat(truck.style.top) || 0) + (aimY - now.y)}px`;
-      const pourAt = tail();
-      dust(pourAt.x, pourAt.y, 'rgba(224,144,58,.95)', 16);
+      truck.style.left = `${aimX - truck.offsetWidth * TAIL_X}px`;
+      truck.style.top = `${aimY - truck.offsetHeight * TAIL_Y}px`;
+      clearTimeout(pourTimer);
+      pourTimer = setTimeout(() => {
+        if (live) dust(aimX, aimY, 'rgba(224,144,58,.95)', 16);
+      }, 420);
       const res = api.succeed(word);
       await celebrate(api, res, () => live);
     },
@@ -145,6 +151,7 @@ export function render(field, api) {
 
   return () => {
     live = false;
+    clearTimeout(pourTimer);
     engineStop();
     stopDrag();
   };

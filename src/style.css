@@ -671,25 +671,25 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   z-index: 2;
 }
 .truck { position: absolute; z-index: 4; touch-action: none; width: 480px; height: 250px; }
-.truck.dump { transition: left .22s ease, top .22s ease; }
+.truck.dump { transition: left .35s ease, top .35s ease; }
 .truck .bed {
   transform-box: fill-box;
   transform-origin: 100% 100%;
-  transition: transform .48s cubic-bezier(.2, .75, .2, 1);
+  transition: transform .48s cubic-bezier(.2, .75, .2, 1) .18s;
 }
 .truck.dump .bed { transform: rotate(30deg); }
 .truck .gate {
   transform-box: fill-box;
   transform-origin: 50% 0%;
-  transition: transform .42s ease .12s;
+  transition: transform .42s ease .32s;
 }
 .truck.dump .gate { transform: rotate(-76deg); }
-.truck .load { transition: transform .45s ease .08s; }
+.truck .load { transition: transform .45s ease .28s; }
 .truck.dump .load { transform: translate(52px, 16px); }
 .truck .spill ellipse { opacity: 0; }
-.truck.dump .spill ellipse { animation: dump-spill .5s ease forwards; }
-.truck.dump .spill ellipse:nth-child(2) { animation-delay: .08s; }
-.truck.dump .spill ellipse:nth-child(3) { animation-delay: .16s; }
+.truck.dump .spill ellipse { animation: dump-spill .5s ease .4s forwards; }
+.truck.dump .spill ellipse:nth-child(2) { animation-delay: .48s; }
+.truck.dump .spill ellipse:nth-child(3) { animation-delay: .56s; }
 @keyframes dump-spill {
   0% { opacity: 0; transform: translate(0, 0); }
   25% { opacity: 1; }
