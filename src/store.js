@@ -7,6 +7,8 @@ function blank() {
     v: 1,
     sound: true,
     voice: true,
+    voiceURI: '',
+    speechPace: 'steady',
     parentStart: 1,
     passed: {},
     tips: {},
@@ -71,6 +73,31 @@ export function setSound(on) {
 export function setVoice(on) {
   state.voice = !!on;
   save();
+}
+
+export function voiceURI() {
+  return state.voiceURI || '';
+}
+
+export function setVoiceURI(uri) {
+  state.voiceURI = String(uri || '');
+  save();
+}
+
+export function speechPace() {
+  if (state.speechPace === 'slow' || state.speechPace === 'bright') return state.speechPace;
+  return 'steady';
+}
+
+export function setSpeechPace(pace) {
+  state.speechPace = pace === 'slow' || pace === 'bright' ? pace : 'steady';
+  save();
+}
+
+export function speechRate() {
+  if (speechPace() === 'slow') return 0.86;
+  if (speechPace() === 'bright') return 1.12;
+  return 1;
 }
 
 export function parentStart() {
@@ -172,8 +199,12 @@ export function recordMiss(word) {
 export function resetProgress() {
   const sound = state.sound;
   const voice = state.voice;
+  const savedVoice = state.voiceURI;
+  const savedPace = state.speechPace;
   state = blank();
   state.sound = sound;
   state.voice = voice;
+  state.voiceURI = savedVoice || '';
+  state.speechPace = savedPace === 'slow' || savedPace === 'bright' ? savedPace : 'steady';
   save();
 }

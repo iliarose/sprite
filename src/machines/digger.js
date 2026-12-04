@@ -14,19 +14,21 @@ export function render(field, api) {
   const start = (1280 - total) / 2;
 
   field.innerHTML = `
-    <svg class="digger-art" viewBox="0 0 280 200" width="280" height="200" aria-hidden="true">
-      <rect x="16" y="78" width="120" height="58" rx="12" fill="#FFD23A" stroke="#2A3340" stroke-width="5"/>
-      ${face(70, 106, 0.75)}
-      <rect x="24" y="140" width="130" height="28" rx="8" fill="#5C6B7A" stroke="#2A3340" stroke-width="5"/>
-      <circle cx="52" cy="154" r="8" fill="#D5DDE6"/><circle cx="96" cy="154" r="8" fill="#D5DDE6"/>
+    <svg class="digger-art pal" viewBox="0 0 280 200" width="280" height="200" aria-hidden="true">
+      <rect x="10" y="62" width="150" height="84" rx="30" fill="#A78BFA" stroke="#2A3340" stroke-width="6"/>
+      <rect x="26" y="74" width="108" height="46" rx="18" fill="#F4EEFF" stroke="#2A3340" stroke-width="4"/>
+      ${face(80, 96, 0.62)}
+      <rect x="18" y="142" width="160" height="36" rx="16" fill="#2A3340" stroke="#2A3340" stroke-width="4"/>
+      <circle cx="52" cy="160" r="10" fill="#FFE14A" stroke="#2A3340" stroke-width="3"/>
+      <circle cx="108" cy="160" r="10" fill="#FFE14A" stroke="#2A3340" stroke-width="3"/>
     </svg>
     <svg class="rig arm-rig" viewBox="0 0 1280 650" aria-hidden="true">
-      <line id="arm" x1="150" y1="430" x2="250" y2="470" stroke="#3AA0E8" stroke-width="14" stroke-linecap="round"/>
+      <line id="arm" x1="150" y1="430" x2="250" y2="470" stroke="#2EC4E6" stroke-width="18" stroke-linecap="round"/>
       <line id="arm2" x1="150" y1="430" x2="250" y2="470" stroke="#2A3340" stroke-width="4" stroke-linecap="round"/>
     </svg>
     <div class="bucket dig-bucket" style="left:210px;top:450px" aria-label="Bucket">
       <svg viewBox="0 0 120 90" width="120" height="90">
-        <path d="M15 18 h90 l-16 58 h-58 z" fill="#C5D0DA" stroke="#2A3340" stroke-width="5"/>
+        <path d="M12 16 h96 l-14 60 h-68 z" fill="#FFF6E8" stroke="#2A3340" stroke-width="5" stroke-linejoin="round"/>
         <path d="M28 40 h64" stroke="#8A5A3A" stroke-width="8" stroke-linecap="round"/>
       </svg>
     </div>
@@ -79,6 +81,7 @@ export function render(field, api) {
       }
       if (api.isBusy()) return;
       api.setBusy(true);
+      field.querySelector('.digger-art')?.classList.add('cheer');
       zone.classList.add('dug');
       const res = api.succeed(word);
       await celebrate(api, res, () => live);

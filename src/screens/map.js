@@ -56,7 +56,7 @@ export function mountMap(root) {
 
   if (!seenTip('map')) {
     markTip('map');
-    speak('Tap the glowing job.', { rate: 0.92 });
+    speak('Tap the glowing job.');
   }
 
   root.querySelector('[data-act="back"]').onclick = () => { pop(); go('/'); };
@@ -72,7 +72,7 @@ export function mountMap(root) {
         node.classList.remove('wobble');
         void node.offsetWidth;
         node.classList.add('wobble');
-        speak("Let's finish this job first.", { rate: 0.92 });
+        speak("Let's finish this job first.");
         return;
       }
       pop();

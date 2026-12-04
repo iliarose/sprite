@@ -458,6 +458,8 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 }
 #settings {
   width: 860px;
+  max-height: 748px;
+  overflow: auto;
   background: var(--cream);
   border: 6px solid var(--ink);
   border-radius: 28px;
@@ -495,6 +497,41 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   font-size: 32px;
 }
 .start-level.on { background: var(--sun); }
+.voice-row { display: flex; gap: 12px; align-items: center; }
+.voice-pick {
+  flex: 1;
+  min-width: 0;
+  height: 64px;
+  border-radius: 16px;
+  border: 4px solid var(--ink);
+  background: #fff;
+  font: inherit;
+  font-size: 22px;
+  padding: 0 12px;
+  color: var(--ink);
+}
+.test-voice {
+  height: 64px;
+  padding: 0 22px;
+  border-radius: 16px;
+  border: 4px solid var(--ink);
+  background: #8fd6ff;
+  box-shadow: 0 4px 0 #2f8ec4;
+  font: inherit;
+  font-size: 24px;
+}
+.test-voice:active { transform: translateY(3px); box-shadow: 0 1px 0 #2f8ec4; }
+.speed-row { display: flex; gap: 10px; }
+.speed-btn {
+  flex: 1;
+  height: 64px;
+  border-radius: 16px;
+  border: 4px solid var(--ink);
+  background: #fff;
+  font: inherit;
+  font-size: 24px;
+}
+.speed-btn.on { background: var(--sun); }
 
 .hud {
   position: absolute;
@@ -633,9 +670,31 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   gap: 6px;
   z-index: 2;
 }
-.truck { position: absolute; z-index: 4; touch-action: none; width: 340px; height: 180px; }
-.truck .bed { transform-box: fill-box; transform-origin: 80% 70%; transition: transform .35s ease; }
-.truck.dump .bed { transform: rotate(-28deg); }
+.truck { position: absolute; z-index: 4; touch-action: none; width: 480px; height: 250px; }
+.truck.dump { transition: left .22s ease, top .22s ease; }
+.truck .bed {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  transition: transform .48s cubic-bezier(.2, .75, .2, 1);
+}
+.truck.dump .bed { transform: rotate(30deg); }
+.truck .gate {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  transition: transform .42s ease .12s;
+}
+.truck.dump .gate { transform: rotate(-76deg); }
+.truck .load { transition: transform .45s ease .08s; }
+.truck.dump .load { transform: translate(52px, 16px); }
+.truck .spill ellipse { opacity: 0; }
+.truck.dump .spill ellipse { animation: dump-spill .5s ease forwards; }
+.truck.dump .spill ellipse:nth-child(2) { animation-delay: .08s; }
+.truck.dump .spill ellipse:nth-child(3) { animation-delay: .16s; }
+@keyframes dump-spill {
+  0% { opacity: 0; transform: translate(0, 0); }
+  25% { opacity: 1; }
+  100% { opacity: 1; transform: translate(18px, 42px); }
+}
 .truck .wheel { transform-box: fill-box; transform-origin: center; transform: rotate(var(--roll)); }
 
 .mixer-art { position: absolute; left: 8px; top: 150px; z-index: 1; pointer-events: none; }
@@ -692,11 +751,24 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   width: 92px;
   height: 92px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 32%, #f4f7fb, #8b98a6 42%, #4e5966 70%);
+  background: radial-gradient(circle at 32% 28%, #fff6cc, #ffd23a 42%, #f0a020 78%);
   border: 5px solid var(--ink);
   z-index: 3;
   touch-action: none;
-  box-shadow: inset -8px -10px 0 rgba(42, 51, 64, .18);
+  box-shadow: inset -8px -10px 0 rgba(42, 51, 64, .15);
+  animation: ball-wiggle 3s ease-in-out infinite;
+}
+.ball.grabbed { animation: none; }
+.ball svg { position: absolute; inset: 0; pointer-events: none; }
+.ball.cheer { animation: cheer-pop .55s ease; }
+@keyframes ball-wiggle {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+@keyframes cheer-pop {
+  0% { transform: scale(1) rotate(0); }
+  40% { transform: scale(1.14) rotate(-8deg); }
+  100% { transform: scale(1) rotate(0); }
 }
 .smash-block {
   position: absolute;
@@ -817,6 +889,31 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .turn-card { text-align: center; }
 .turn-card p { margin: 8px 0 0; font-size: 42px; }
 
+.pal { animation: idle-bob 2.6s ease-in-out infinite; transform-origin: center bottom; }
+.grabbed.pal { animation: none; }
+.pal.cheer { animation: cheer-hop .65s ease; }
+@keyframes idle-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes cheer-hop {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  40% { transform: translateY(-18px) rotate(-4deg); }
+  70% { transform: translateY(-3px) rotate(3deg); }
+}
+.peep {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4.2s ease-in-out infinite;
+}
+@keyframes blink {
+  0%, 86%, 100% { transform: scaleY(1); }
+  92% { transform: scaleY(.12); }
+}
+.mug .grin { opacity: 0; }
+.cheer .grin { opacity: 1; }
+.cheer .smile { opacity: 0; }
+
 @media (prefers-reduced-motion: reduce) {
-  .shake, .play-btn, .node.current, .nudge, .cloud, .mixer-art .drum { animation: none; }
+  .shake, .play-btn, .node.current, .nudge, .cloud, .mixer-art .drum, .pal, .peep, .ball { animation: none; }
 }

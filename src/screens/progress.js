@@ -1,7 +1,7 @@
 import { icons, machineIcon } from '../art.js';
 import { go } from '../nav.js';
 import { pop } from '../sfx.js';
-import { speak } from '../speech.js';
+import { speak, speakPrompt } from '../speech.js';
 import { currentLevel, getStat, isLevelUnlocked, markTip, masteryPct, seenTip } from '../store.js';
 import { LEVELS, levelWords } from '../words.js';
 
@@ -59,7 +59,7 @@ export function mountProgress(root) {
       };
     }
     for (const card of grid.querySelectorAll('.ws')) {
-      card.onclick = () => speak(card.dataset.word, { rate: 0.68, pitch: 1.12 });
+      card.onclick = () => speakPrompt(card.dataset.word, 'word');
     }
   };
 
@@ -67,6 +67,6 @@ export function mountProgress(root) {
   draw();
   if (!seenTip('progress')) {
     markTip('progress');
-    speak('Tap a word to hear it.', { rate: 0.92 });
+    speak('Tap a word to hear it.');
   }
 }

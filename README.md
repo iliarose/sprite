@@ -43,9 +43,9 @@ Jobs 7–10 show four choices. Earlier jobs show three.
 Press and hold the hard hat (about a second) on the title screen or the job map.
 
 - **Effects** — machine sounds
-- **Voice** — the spoken words
+- **Voice** — the spoken words. Pick a voice, tap Test, and choose a speed. The tablet remembers that choice.
 - **Starting job** — open a later job. Earlier jobs are marked done so the path stays in order. Word practice on the progress screen still shows what your child has actually learned.
-- **Reset** — clears saved words and job progress. Sound choices stay as they are.
+- **Reset** — clears saved words and job progress. Sound, voice, and speed stay as they are.
 
 ## Install for offline play
 

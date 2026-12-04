@@ -44,17 +44,17 @@ export function mountTown(root) {
       plot.classList.remove('hop');
       void plot.offsetWidth;
       plot.classList.add('hop');
-      speak(REWARD_LINE[plot.dataset.reward], { rate: 0.92 });
+      speak(REWARD_LINE[plot.dataset.reward]);
     };
   }
 
   if (done) {
     confetti(640, 180, 40);
-    speak('You built the whole town!', { rate: 0.92 });
+    speak('You built the whole town!');
   } else if (!seenTip('town')) {
     markTip('town');
     const any = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].some((level) => isLevelPassed(level));
-    speak(any ? 'Your town.' : 'Pass a job and your town will grow.', { rate: 0.92 });
+    speak(any ? 'Your town.' : 'Pass a job and your town will grow.');
   }
 }
 

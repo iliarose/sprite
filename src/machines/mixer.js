@@ -14,16 +14,19 @@ export function render(field, api) {
   const start = 1280 - total - 36;
 
   field.innerHTML = `
-    <svg class="mixer-art" viewBox="0 0 420 320" width="420" height="320" aria-hidden="true">
-      <rect x="20" y="150" width="120" height="70" rx="12" fill="#FFD23A" stroke="#2A3340" stroke-width="5"/>
-      ${face(78, 184, 0.8)}
+    <svg class="mixer-art pal" viewBox="0 0 420 320" width="420" height="320" aria-hidden="true">
+      <ellipse cx="160" cy="286" rx="120" ry="14" fill="#2A3340" opacity=".12"/>
+      <rect x="16" y="148" width="138" height="96" rx="32" fill="#2FCB8A" stroke="#2A3340" stroke-width="6"/>
+      <rect x="32" y="162" width="96" height="52" rx="18" fill="#E7FFF4" stroke="#2A3340" stroke-width="4"/>
+      ${face(80, 186, 0.7)}
       <g class="drum">
-        <ellipse cx="230" cy="150" rx="78" ry="58" fill="#FF8A2A" stroke="#2A3340" stroke-width="5"/>
-        <path d="M170 130 q60 24 120 0 M170 160 q60 24 120 0 M170 190 q60 18 120 0" fill="none" stroke="#2A3340" stroke-width="4"/>
+        <ellipse cx="236" cy="148" rx="86" ry="64" fill="#FF7EB3" stroke="#2A3340" stroke-width="6"/>
+        <path d="M160 124 q76 28 152 0 M160 154 q76 28 152 0 M160 184 q76 20 152 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+        <ellipse cx="210" cy="128" rx="22" ry="12" fill="#fff" opacity=".45"/>
       </g>
-      <polygon points="300,150 390,210 300,230" fill="#C5D0DA" stroke="#2A3340" stroke-width="5"/>
-      <circle cx="70" cy="250" r="28" fill="#2A3340"/><circle cx="70" cy="250" r="10" fill="#D5DDE6"/>
-      <circle cx="210" cy="250" r="28" fill="#2A3340"/><circle cx="210" cy="250" r="10" fill="#D5DDE6"/>
+      <path d="M300 150 h28 l48 58 h-48 z" fill="#FFF6E8" stroke="#2A3340" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="78" cy="258" r="30" fill="#2A3340"/><circle cx="78" cy="258" r="12" fill="#FFF3C4" stroke="#2A3340" stroke-width="4"/>
+      <circle cx="220" cy="258" r="30" fill="#2A3340"/><circle cx="220" cy="258" r="12" fill="#FFF3C4" stroke="#2A3340" stroke-width="4"/>
     </svg>
     <div class="bucket" data-bucket style="left:300px;top:400px" aria-label="Cement">
       <svg viewBox="0 0 140 110" width="140" height="110">
@@ -72,6 +75,7 @@ export function render(field, api) {
       }
       if (api.isBusy()) return;
       api.setBusy(true);
+      field.querySelector('.mixer-art')?.classList.add('cheer');
       pour();
       zone.classList.add('poured');
       dust(c.x, c.y, 'rgba(190,194,198,.95)', 14);

@@ -1,3 +1,4 @@
+import { face } from '../art.js';
 import { crumble, dust, shake } from '../fx.js';
 import { bindDrag, wobble } from '../input.js';
 import { boop, crash, thud } from '../sfx.js';
@@ -36,15 +37,18 @@ export function render(field, api) {
 
   field.innerHTML = `
     <svg class="rig" viewBox="0 0 1280 650" aria-hidden="true">
-      <rect x="560" y="0" width="160" height="28" rx="8" fill="#3AA0E8" stroke="#2A3340" stroke-width="4"/>
-      <line id="cable" x1="${PIVOT_X}" y1="20" x2="${PIVOT_X}" y2="${PIVOT_Y + L}" stroke="#2A3340" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 10"/>
+      <rect x="520" y="0" width="240" height="36" rx="16" fill="#6C4DFF" stroke="#2A3340" stroke-width="5"/>
+      <circle cx="560" cy="18" r="6" fill="#FFE14A"/><circle cx="640" cy="18" r="6" fill="#FFE14A"/><circle cx="720" cy="18" r="6" fill="#FFE14A"/>
+      <line id="cable" x1="${PIVOT_X}" y1="20" x2="${PIVOT_X}" y2="${PIVOT_Y + L}" stroke="#2A3340" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 12"/>
     </svg>
     ${blocks.map((block) => `
       <div class="stand" style="left:${block.x + 36}px;top:${block.standTop}px;width:${block.w - 72}px;height:${block.standH}px"></div>
       <div class="choice smash-block" data-word="${esc(block.word)}" role="button" aria-label="${esc(block.word)}"
         style="left:${block.x}px;top:${block.y}px;width:${block.w}px;height:${block.h}px;font-size:${fontPx(block.word, 46)}px">${esc(block.word)}</div>
     `).join('')}
-    <div class="ball" data-ball aria-label="Wrecking ball"></div>
+    <div class="ball" data-ball aria-label="Wrecking ball">
+      <svg class="ball-face" viewBox="0 0 92 92" width="92" height="92">${face(46, 50, 0.7)}</svg>
+    </div>
   `;
 
   const ball = field.querySelector('.ball');
@@ -72,6 +76,7 @@ export function render(field, api) {
     if (slot.word === target) {
       crash();
       shake(1);
+      ball.classList.add('cheer');
       crumble(slot.el, { word: slot.word, color: '#ffd56a', dirx: Math.sin(slot.angle) * 220 });
       const res = api.succeed(slot.word);
       await celebrate(api, res, () => live);

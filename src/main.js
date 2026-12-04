@@ -4,7 +4,7 @@ import './style.css';
 import { initFx } from './fx.js';
 import { startRouter } from './router.js';
 import { unlockAudio } from './sfx.js';
-import { warmVoices } from './speech.js';
+import { primeSpeech, warmVoices } from './speech.js';
 
 const app = document.querySelector('#app');
 app.innerHTML = `
@@ -54,7 +54,10 @@ fit();
 initFx();
 warmVoices();
 
-document.addEventListener('pointerdown', () => unlockAudio(), { capture: true });
+document.addEventListener('pointerdown', () => {
+  unlockAudio();
+  primeSpeech();
+}, { capture: true });
 document.addEventListener('touchmove', (event) => {
   if (event.cancelable) event.preventDefault();
 }, { passive: false });

@@ -1,3 +1,4 @@
+import { face } from '../art.js';
 import { boom, crumble, dust, tumble } from '../fx.js';
 import { stageRect } from '../input.js';
 import { wobble } from '../input.js';
@@ -23,14 +24,16 @@ export function render(field, api) {
         <i class="stick"></i>
       </div>
     `).join('')}
-    <button class="plunger" data-plunger type="button" aria-label="Boom handle">
+    <button class="plunger pal" data-plunger type="button" aria-label="Boom handle">
       <svg viewBox="0 0 150 280" width="150" height="280">
-        <rect x="36" y="118" width="78" height="140" rx="12" fill="#E7D3B0" stroke="#2A3340" stroke-width="5"/>
+        <rect x="28" y="112" width="94" height="148" rx="28" fill="#F0D2A8" stroke="#2A3340" stroke-width="5"/>
+        <rect x="36" y="122" width="78" height="58" rx="18" fill="#FFF8EE" stroke="#2A3340" stroke-width="4"/>
+        ${face(75, 148, 0.66)}
         <g class="handle">
-          <rect x="60" y="46" width="30" height="84" rx="8" fill="#5C6B7A" stroke="#2A3340" stroke-width="5"/>
-          <rect x="24" y="16" width="102" height="36" rx="12" fill="#FF5A4F" stroke="#2A3340" stroke-width="5"/>
+          <rect x="60" y="42" width="30" height="84" rx="12" fill="#3D4A5C" stroke="#2A3340" stroke-width="5"/>
+          <rect x="18" y="12" width="114" height="40" rx="16" fill="#FF5A6A" stroke="#2A3340" stroke-width="5"/>
         </g>
-        <circle cx="75" cy="196" r="12" fill="#FFD23A" stroke="#2A3340" stroke-width="4"/>
+        <circle cx="75" cy="214" r="14" fill="#FFE14A" stroke="#2A3340" stroke-width="4"/>
       </svg>
     </button>
   `;
@@ -79,6 +82,7 @@ export function render(field, api) {
     }
     const idx = blocks.indexOf(selected);
     const spot = stageRect(selected);
+    plunger.classList.add('cheer');
     boomSound();
     boom(spot.x + spot.w / 2, spot.y + spot.h / 2);
     crumble(selected, { word, color: '#ffd56a', dirx: 40 });

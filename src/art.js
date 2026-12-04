@@ -9,12 +9,19 @@ function mini(body) {
 }
 
 export function face(x, y, s = 1) {
-  return `<g transform="translate(${x} ${y}) scale(${s})">
-    <ellipse cx="-9" cy="0" rx="6.5" ry="7.5" fill="#fff" stroke="${INK}" stroke-width="3"/>
-    <ellipse cx="9" cy="0" rx="6.5" ry="7.5" fill="#fff" stroke="${INK}" stroke-width="3"/>
-    <circle cx="-7" cy="1.2" r="2.5" fill="${INK}"/>
-    <circle cx="11" cy="1.2" r="2.5" fill="${INK}"/>
-    <path d="M-8 9 q8 8 16 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+  return `<g class="mug" transform="translate(${x} ${y}) scale(${s})">
+    <ellipse cx="-18" cy="1" rx="13" ry="14" fill="#fff" stroke="${INK}" stroke-width="3.5"/>
+    <ellipse cx="18" cy="1" rx="13" ry="14" fill="#fff" stroke="${INK}" stroke-width="3.5"/>
+    <g class="peep">
+      <ellipse cx="-18" cy="2" rx="6" ry="7" fill="${INK}"/>
+      <ellipse cx="18" cy="2" rx="6" ry="7" fill="${INK}"/>
+      <circle cx="-16" cy="0" r="2.2" fill="#fff"/>
+      <circle cx="20" cy="0" r="2.2" fill="#fff"/>
+    </g>
+    <ellipse cx="-28" cy="12" rx="6" ry="3.4" fill="#FF8AA8" opacity=".9"/>
+    <ellipse cx="28" cy="12" rx="6" ry="3.4" fill="#FF8AA8" opacity=".9"/>
+    <path class="smile" d="M-14 16 q14 14 28 0" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>
+    <path class="grin" d="M-16 14 q16 20 32 0 q-16 8 -32 0" fill="#FF6B81" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
   </g>`;
 }
 
@@ -58,62 +65,59 @@ export const icons = {
 
 const machines = {
   crane: mini(`
-    <rect x="16" y="64" width="50" height="16" rx="7" fill="#5C6B7A" stroke="${INK}" stroke-width="3"/>
-    <circle cx="28" cy="72" r="4" fill="#D5DDE6"/><circle cx="42" cy="72" r="4" fill="#D5DDE6"/><circle cx="56" cy="72" r="4" fill="#D5DDE6"/>
-    <rect x="26" y="38" width="34" height="28" rx="6" fill="#FFD23A" stroke="${INK}" stroke-width="3"/>
-    ${face(43, 50, 0.48)}
-    <polygon points="52,42 112,12 116,20 58,48" fill="#3AA0E8" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
-    <line x1="110" y1="16" x2="110" y2="52" stroke="${INK}" stroke-width="3"/>
-    <path d="M104 52 h12 v6 h-4 l-2 6 -2-6 h-4 z" fill="#FFD23A" stroke="${INK}" stroke-width="2"/>
+    <rect x="8" y="62" width="58" height="18" rx="9" fill="#2C3A4F" stroke="${INK}" stroke-width="3"/>
+    <circle cx="22" cy="71" r="5" fill="#FFE14A" stroke="${INK}" stroke-width="2"/>
+    <circle cx="40" cy="71" r="5" fill="#FFE14A" stroke="${INK}" stroke-width="2"/>
+    <rect x="14" y="34" width="40" height="32" rx="12" fill="#FF7A59" stroke="${INK}" stroke-width="3"/>
+    <rect x="20" y="39" width="28" height="16" rx="6" fill="#E7F7FF" stroke="${INK}" stroke-width="2"/>
+    ${face(34, 46, 0.28)}
+    <polygon points="50,42 112,14 116,24 58,50" fill="#FFF1C9" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M104 28 h10 v8 h-3 l-2 8 -2-8 h-3 z" fill="#FFE14A" stroke="${INK}" stroke-width="2"/>
   `),
   truck: mini(`
-    <rect x="8" y="40" width="46" height="26" rx="5" fill="#FFD23A" stroke="${INK}" stroke-width="3"/>
-    ${face(28, 52, 0.42)}
-    <polygon points="54,28 108,28 108,66 54,66" fill="#7D8B99" stroke="${INK}" stroke-width="3"/>
-    <polygon points="62,32 100,32 96,48 66,48" fill="#C5D0DA" stroke="${INK}" stroke-width="2"/>
-    <circle cx="28" cy="70" r="10" fill="#2A3340"/><circle cx="28" cy="70" r="4" fill="#D5DDE6"/>
-    <circle cx="86" cy="70" r="10" fill="#2A3340"/><circle cx="86" cy="70" r="4" fill="#D5DDE6"/>
+    <rect x="6" y="40" width="42" height="28" rx="12" fill="#2F6BFF" stroke="${INK}" stroke-width="3"/>
+    <rect x="12" y="44" width="24" height="14" rx="5" fill="#E7F6FF" stroke="${INK}" stroke-width="2"/>
+    ${face(24, 50, 0.26)}
+    <path d="M48 34 h52 a8 8 0 0 1 8 8 v16 h-56 z" fill="#FFE14A" stroke="${INK}" stroke-width="3"/>
+    <rect x="96" y="34" width="8" height="24" rx="3" fill="#FF9F1C" stroke="${INK}" stroke-width="2"/>
+    <circle cx="28" cy="72" r="10" fill="#2A3340"/><circle cx="28" cy="72" r="4" fill="#FFF3C4"/>
+    <circle cx="86" cy="72" r="10" fill="#2A3340"/><circle cx="86" cy="72" r="4" fill="#FFF3C4"/>
   `),
   ball: mini(`
-    <rect x="18" y="18" width="28" height="22" rx="5" fill="#3AA0E8" stroke="${INK}" stroke-width="3"/>
-    <polygon points="32,22 96,10 96,18 40,30" fill="#3AA0E8" stroke="${INK}" stroke-width="3"/>
-    <line x1="92" y1="14" x2="78" y2="48" stroke="${INK}" stroke-width="3"/>
-    <circle cx="74" cy="62" r="18" fill="#5C6B7A" stroke="${INK}" stroke-width="3"/>
-    <ellipse cx="68" cy="56" rx="6" ry="4" fill="#fff" opacity=".7"/>
+    <rect x="16" y="10" width="36" height="18" rx="8" fill="#6C4DFF" stroke="${INK}" stroke-width="3"/>
+    <line x1="78" y1="16" x2="70" y2="48" stroke="${INK}" stroke-width="3"/>
+    <circle cx="70" cy="64" r="22" fill="#FFD23A" stroke="${INK}" stroke-width="3"/>
+    ${face(70, 64, 0.32)}
   `),
   mixer: mini(`
-    <rect x="8" y="40" width="36" height="24" rx="5" fill="#FFD23A" stroke="${INK}" stroke-width="3"/>
-    ${face(24, 50, 0.4)}
-    <ellipse cx="70" cy="46" rx="26" ry="20" fill="#FF8A2A" stroke="${INK}" stroke-width="3"/>
-    <path d="M50 40 q20 8 40 0 M50 52 q20 8 40 0" fill="none" stroke="${INK}" stroke-width="3"/>
-    <polygon points="92,42 116,58 92,62" fill="#C8D0D8" stroke="${INK}" stroke-width="3"/>
-    <circle cx="24" cy="70" r="9" fill="#2A3340"/><circle cx="78" cy="70" r="9" fill="#2A3340"/>
+    <rect x="6" y="40" width="36" height="26" rx="10" fill="#2FCB8A" stroke="${INK}" stroke-width="3"/>
+    ${face(22, 52, 0.26)}
+    <ellipse cx="70" cy="44" rx="26" ry="20" fill="#FF7EB3" stroke="${INK}" stroke-width="3"/>
+    <path d="M50 38 q20 8 40 0 M50 50 q20 8 40 0" fill="none" stroke="#fff" stroke-width="3"/>
+    <polygon points="92,40 116,56 92,64" fill="#FFF6E8" stroke="${INK}" stroke-width="3"/>
+    <circle cx="24" cy="72" r="9" fill="#2A3340"/><circle cx="78" cy="72" r="9" fill="#2A3340"/>
   `),
   dozer: mini(`
-    <rect x="28" y="36" width="62" height="26" rx="6" fill="#FFD23A" stroke="${INK}" stroke-width="3"/>
-    ${face(62, 48, 0.42)}
-    <rect x="8" y="30" width="22" height="32" rx="4" fill="#D0D6DE" stroke="${INK}" stroke-width="3"/>
-    <rect x="30" y="62" width="58" height="14" rx="6" fill="#5C6B7A" stroke="${INK}" stroke-width="3"/>
-    <circle cx="44" cy="69" r="4" fill="#D5DDE6"/><circle cx="74" cy="69" r="4" fill="#D5DDE6"/>
+    <rect x="18" y="28" width="84" height="22" rx="8" fill="#FFE14A" stroke="${INK}" stroke-width="3"/>
+    <path d="M36 46 q24 8 48 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
+    <rect x="28" y="44" width="64" height="24" rx="10" fill="#243E8C" stroke="${INK}" stroke-width="3"/>
+    ${face(60, 54, 0.26)}
+    <rect x="24" y="66" width="74" height="14" rx="7" fill="#2A3340"/>
   `),
   digger: mini(`
-    <rect x="10" y="48" width="40" height="22" rx="6" fill="#FFD23A" stroke="${INK}" stroke-width="3"/>
-    ${face(28, 58, 0.4)}
-    <rect x="14" y="68" width="36" height="12" rx="5" fill="#5C6B7A" stroke="${INK}" stroke-width="3"/>
-    <path d="M48 52 L78 28 L92 36 L62 60" fill="none" stroke="#3AA0E8" stroke-width="6" stroke-linejoin="round"/>
-    <path d="M86 32 l16 6 -8 16 -14-6 z" fill="#C8D0D8" stroke="${INK}" stroke-width="3"/>
+    <rect x="8" y="46" width="44" height="26" rx="10" fill="#A78BFA" stroke="${INK}" stroke-width="3"/>
+    ${face(28, 58, 0.26)}
+    <rect x="12" y="70" width="42" height="12" rx="6" fill="#2A3340"/>
+    <path d="M48 54 L78 28 L90 36 L60 62" fill="none" stroke="#2EC4E6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M82 30 l18 6 -8 16 -14-6 z" fill="#FFF6E8" stroke="${INK}" stroke-width="3"/>
   `),
   dynamite: mini(`
-    <rect x="46" y="18" width="28" height="22" rx="4" fill="#E7D3B0" stroke="${INK}" stroke-width="3"/>
-    <rect x="54" y="8" width="12" height="14" rx="2" fill="#FF5A4F" stroke="${INK}" stroke-width="3"/>
-    <rect x="18" y="48" width="16" height="28" rx="4" fill="#FF5A4F" stroke="${INK}" stroke-width="3"/>
-    <rect x="52" y="48" width="16" height="28" rx="4" fill="#FF5A4F" stroke="${INK}" stroke-width="3"/>
-    <rect x="86" y="48" width="16" height="28" rx="4" fill="#FF5A4F" stroke="${INK}" stroke-width="3"/>
-    <path d="M26 48 h0 M26 56 h0" stroke="#fff" stroke-width="3"/>
-    <rect x="18" y="56" width="16" height="5" fill="#fff" opacity=".8"/>
-    <rect x="52" y="56" width="16" height="5" fill="#fff" opacity=".8"/>
-    <rect x="86" y="56" width="16" height="5" fill="#fff" opacity=".8"/>
-    <path d="M60 40 q-20 8 -28 10" fill="none" stroke="${INK}" stroke-width="2"/>
+    <rect x="40" y="16" width="40" height="28" rx="10" fill="#E7C49A" stroke="${INK}" stroke-width="3"/>
+    ${face(60, 30, 0.22)}
+    <rect x="52" y="4" width="16" height="16" rx="5" fill="#FF5A6A" stroke="${INK}" stroke-width="3"/>
+    <rect x="16" y="52" width="18" height="28" rx="6" fill="#FF7A8A" stroke="${INK}" stroke-width="3"/>
+    <rect x="51" y="52" width="18" height="28" rx="6" fill="#FF7A8A" stroke="${INK}" stroke-width="3"/>
+    <rect x="86" y="52" width="18" height="28" rx="6" fill="#FF7A8A" stroke="${INK}" stroke-width="3"/>
   `),
 };
 

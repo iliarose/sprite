@@ -4,7 +4,7 @@ import { renderMachine } from '../machines/index.js';
 import { go } from '../nav.js';
 import { rewardSvg } from '../rewards.js';
 import { chime, fanfare, pop } from '../sfx.js';
-import { hush, speak } from '../speech.js';
+import { encouragement, hush, speak, speakPrompt } from '../speech.js';
 import {
   getStat,
   isLevelPassed,
@@ -30,6 +30,8 @@ export function mountPlay(root, level) {
   let avoid = null;
   let idle = 0;
   let introduced = seenTip(machine);
+  let cue = 0;
+  let warmNext = false;
 
   root.innerHTML = `
     <section class="screen play-screen" data-screen="play" data-machine="${machine}">
@@ -65,16 +67,26 @@ export function mountPlay(root, level) {
     sr.textContent = text;
   };
 
-  const sayWord = (word) => {
+  const sayWord = (word, mood) => {
+    let use = mood || '';
+    if (!use && warmNext) {
+      warmNext = false;
+      use = 'praise';
+    }
+    if (!use) {
+      use = ['word', 'word', 'find', 'word'][cue % 4];
+      cue += 1;
+    }
     banner.classList.add('speaking');
-    speak(word, { rate: 0.68, pitch: 1.12, then: () => banner.classList.remove('speaking') });
-    setTimeout(() => banner.classList.remove('speaking'), 1500);
+    const text = speakPrompt(word, use, { then: () => banner.classList.remove('speaking') });
+    setTimeout(() => banner.classList.remove('speaking'), use === 'word' ? 1500 : 2200);
+    return text;
   };
 
   const poke = () => {
     clearTimeout(idle);
     idle = setTimeout(() => {
-      if (!celebrating && !busy) sayWord(current);
+      if (!celebrating && !busy) sayWord(current, 'word');
     }, 11000);
   };
 
@@ -87,8 +99,9 @@ export function mountPlay(root, level) {
     halt();
     fanfare();
     confetti(420, 280, 70);
-    const line = `${REWARD_LINE[plan.reward]} ${level < 10 ? 'The next job is open!' : 'You built the whole town!'}`;
-    speak(line, { rate: 0.92 });
+    warmNext = false;
+    const line = `${encouragement()} ${REWARD_LINE[plan.reward]} ${level < 10 ? 'The next job is open!' : 'You built the whole town!'}`;
+    speak(line);
     announce(line);
     const overlay = document.createElement('div');
     overlay.className = 'victory';
@@ -136,7 +149,7 @@ export function mountPlay(root, level) {
       isBusy: () => busy,
       sayWord(word) {
         poke();
-        speak(word, { rate: 0.68, pitch: 1.12 });
+        speakPrompt(word, 'word');
       },
       succeed(word) {
         const before = isLevelPassed(level);
@@ -144,16 +157,19 @@ export function mountPlay(root, level) {
         chime();
         confetti(640, 220, result.justMastered ? 36 : 14);
         announce(`Yes. ${word}`);
+        warmNext = true;
         drawPips();
         return { ...result, passedNow: !before && isLevelPassed(level) };
       },
       fail() {
         recordMiss(current);
-        announce(`Find ${current}`);
+        warmNext = false;
         drawPips();
         banner.classList.add('hinting');
         setTimeout(() => banner.classList.remove('hinting'), 500);
-        sayWord(current);
+        const mood = ['retry', 'find', 'word'][cue % 3];
+        cue += 1;
+        announce(sayWord(current, mood));
         poke();
       },
       next: () => round(),
@@ -167,7 +183,7 @@ export function mountPlay(root, level) {
       coach.innerHTML = handSvg();
       field.appendChild(coach);
       field.addEventListener('pointerdown', () => coach.remove(), { once: true });
-      speak(hint, { rate: 0.92, then: () => sayWord(current) });
+      speak(hint, { then: () => sayWord(current, 'word') });
     } else {
       sayWord(current);
     }
@@ -177,9 +193,9 @@ export function mountPlay(root, level) {
   root.querySelector('[data-act="back"]').onclick = () => { pop(); go('/map'); };
   root.querySelector('[data-act="hear"]').onclick = () => {
     poke();
-    speak(hint, { rate: 0.92, then: () => sayWord(current) });
+    speak(hint, { then: () => sayWord(current, 'word') });
   };
-  root.querySelector('[data-act="word"]').onclick = () => { poke(); sayWord(current); };
+  root.querySelector('[data-act="word"]').onclick = () => { poke(); sayWord(current, 'word'); };
   root.addEventListener('pointerdown', poke);
   round();
 

@@ -23,14 +23,17 @@ export function render(field, api) {
         <span>${esc(word)}</span>
       </div>
     `).join('')}
-    <div class="dozer" data-dozer style="left:${home.x}px;top:${home.y}px" aria-label="Bulldozer">
+    <div class="dozer pal" data-dozer style="left:${home.x}px;top:${home.y}px" aria-label="Bulldozer">
       <svg viewBox="0 0 280 160" width="280" height="160">
-        <rect x="48" y="8" width="184" height="36" rx="8" fill="#D5DDE6" stroke="#2A3340" stroke-width="5"/>
-        <rect x="62" y="16" width="156" height="8" fill="#8EA0B0"/>
-        <rect x="40" y="40" width="200" height="62" rx="12" fill="#FFD23A" stroke="#2A3340" stroke-width="5"/>
-        ${face(140, 70, 0.8)}
-        <rect x="48" y="104" width="184" height="32" rx="8" fill="#5C6B7A" stroke="#2A3340" stroke-width="5"/>
-        <circle cx="86" cy="120" r="8" fill="#D5DDE6"/><circle cx="150" cy="120" r="8" fill="#D5DDE6"/><circle cx="214" cy="120" r="8" fill="#D5DDE6"/>
+        <rect x="28" y="4" width="224" height="42" rx="16" fill="#FFE14A" stroke="#2A3340" stroke-width="5"/>
+        <path d="M78 36 q62 16 124 0" fill="none" stroke="#2A3340" stroke-width="4" stroke-linecap="round"/>
+        <rect x="46" y="40" width="188" height="72" rx="26" fill="#243E8C" stroke="#2A3340" stroke-width="5"/>
+        <rect x="62" y="48" width="156" height="50" rx="18" fill="#E7F4FF" stroke="#2A3340" stroke-width="4"/>
+        ${face(140, 72, 0.78)}
+        <rect x="36" y="108" width="208" height="36" rx="16" fill="#2A3340" stroke="#2A3340" stroke-width="4"/>
+        <circle cx="78" cy="126" r="10" fill="#FFE14A" stroke="#2A3340" stroke-width="3"/>
+        <circle cx="140" cy="126" r="10" fill="#FFE14A" stroke="#2A3340" stroke-width="3"/>
+        <circle cx="202" cy="126" r="10" fill="#FFE14A" stroke="#2A3340" stroke-width="3"/>
       </svg>
     </div>
   `;
@@ -53,6 +56,7 @@ export function render(field, api) {
     const dir = bladeX < parseFloat(zone.style.left) + zone.offsetWidth / 2 ? -1 : 1;
     crash();
     shake(0.85);
+    dozer.classList.add('cheer');
     crumble(zone, { word, color: '#ffd56a', dirx: dir * 240 });
     const res = api.succeed(word);
     await celebrate(api, res, () => live);

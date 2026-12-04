@@ -1,16 +1,21 @@
 import { icons } from '../art.js';
 import { go } from '../nav.js';
 import { engineStop, pop } from '../sfx.js';
-import { hush, speak } from '../speech.js';
+import { buildPrompt, englishVoices, hush, onVoices, speak } from '../speech.js';
 import {
   parentStart,
   resetProgress,
   setParentStart,
   setSound,
+  setSpeechPace,
   setVoice,
+  setVoiceURI,
   soundOn,
+  speechPace,
   voiceOn,
+  voiceURI,
 } from '../store.js';
+import { esc } from '../util.js';
 
 let close = () => {};
 
@@ -27,9 +32,17 @@ export function openSettings() {
   host.appendChild(el);
   const panel = el.querySelector('#settings');
   let confirmReset = false;
+  const speeds = [
+    { value: 'slow', label: 'Slow' },
+    { value: 'steady', label: 'Steady' },
+    { value: 'bright', label: 'Bright' },
+  ];
 
   const draw = () => {
     const start = parentStart();
+    const savedVoice = voiceURI();
+    const pace = speechPace();
+    const voices = englishVoices();
     panel.innerHTML = `
       <div class="settings-head">
         <span class="settings-hat">${icons.hat}</span>
@@ -44,6 +57,25 @@ export function openSettings() {
           ${voiceOn() ? icons.voice : icons.voiceOff}
           <span>Voice</span>
         </button>
+      </div>
+      <p class="settings-label">Reading voice</p>
+      <div class="voice-row">
+        <select class="voice-pick" data-voice-pick aria-label="Reading voice">
+          <option value="">Automatic</option>
+          ${voices.map((voice) => {
+            const key = voice.voiceURI || voice.name;
+            const label = `${voice.name}${voice.lang ? ` · ${voice.lang}` : ''}`;
+            return `<option value="${esc(key)}" ${key === savedVoice ? 'selected' : ''}>${esc(label)}</option>`;
+          }).join('')}
+        </select>
+        <button class="test-voice" type="button" data-test-voice aria-label="Test the reading voice">Test</button>
+      </div>
+      <p class="settings-note">Automatic picks the warmest English voice on this tablet.</p>
+      <p class="settings-label">Speed</p>
+      <div class="speed-row">
+        ${speeds.map((item) => `
+          <button class="speed-btn ${item.value === pace ? 'on' : ''}" type="button" data-speed="${item.value}" aria-pressed="${item.value === pace}">${item.label}</button>
+        `).join('')}
       </div>
       <p class="settings-label">Starting job</p>
       <div class="start-grid">
@@ -78,11 +110,26 @@ export function openSettings() {
       pop();
       draw();
     });
+    panel.querySelector('[data-voice-pick]')?.addEventListener('change', (event) => {
+      setVoiceURI(event.target.value);
+      pop();
+    });
+    panel.querySelector('[data-test-voice]')?.addEventListener('click', () => {
+      pop();
+      speak(`Hi! ${buildPrompt('a', 'find')} Great job!`, { force: true });
+    });
+    for (const button of panel.querySelectorAll('[data-speed]')) {
+      button.addEventListener('click', () => {
+        setSpeechPace(button.dataset.speed);
+        pop();
+        draw();
+      });
+    }
     for (const button of panel.querySelectorAll('.start-level')) {
       button.addEventListener('click', () => {
         setParentStart(Number(button.dataset.level));
         pop();
-        speak(`Starting at job ${button.dataset.level}.`, { rate: 0.95 });
+        speak(`Starting at job ${button.dataset.level}.`);
         draw();
       });
     }
@@ -108,8 +155,17 @@ export function openSettings() {
     });
   };
 
+  const signature = () => englishVoices().map((voice) => voice.voiceURI || voice.name).join('|');
   draw();
+  let shown = signature();
+  const stopVoices = onVoices(() => {
+    const next = signature();
+    if (confirmReset || next === shown) return;
+    shown = next;
+    draw();
+  });
   close = () => {
+    stopVoices();
     el.remove();
     close = () => {};
   };
